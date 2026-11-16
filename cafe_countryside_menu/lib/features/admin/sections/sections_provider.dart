@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Provider, StreamProvider;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -9,6 +11,7 @@ import '../../shared/models/draft_item_model.dart';
 import '../../shared/models/draft_ops.dart';
 import '../../shared/models/draft_section_model.dart';
 import '../../shared/repositories/draft_repository.dart';
+import '../../shared/repositories/recovery_repository.dart';
 import '../auth/auth_provider.dart';
 import '../ops/admin_ops.dart';
 import '../ops/edit_notice.dart';
@@ -16,7 +19,9 @@ import '../../shared/models/draft_edits.dart';
 import '../../menu/presentation/popup_logic.dart' show chefSectionVisible;
 import '../../shared/models/business_model.dart';
 import '../../menu/presentation/menu_provider.dart';
+import '../../../core/activity/activity_log.dart';
 import '../../../core/logging/client_log.dart';
+import '../team/team_providers.dart' show actorFromAdmin, recoveryRepositoryProvider;
 
 part 'sections_provider.g.dart';
 
@@ -69,6 +74,14 @@ class DraftNotifier extends _$DraftNotifier {
   String get _adminUid =>
       ref.read(currentAdminProvider).asData?.value?.uid ?? '';
 
+  /// Who is acting, as plain values (see ActivityActor): read BEFORE any await.
+  ActivityActor? get _actor => actorFromAdmin(ref.read(currentAdminProvider).asData?.value);
+
+  DraftItemModel? _itemById(String id) => _draft()?.items.where((i) => i.id == id).firstOrNull;
+  String _itemName(String id) => _itemById(id)?.name ?? 'an item';
+  List<String> _itemNames(List<String> ids) => [for (final id in ids) _itemName(id)];
+  String _sectionName(String id) => _draft()?.sections.where((s) => s.id == id).firstOrNull?.name ?? 'a section';
+
   @override
   Future<void> build() async {}
 
@@ -90,9 +103,16 @@ class DraftNotifier extends _$DraftNotifier {
   ///
   /// R3: auto-disposed notifier, so everything needed is captured BEFORE the
   /// first await and `state` / `ref` are not touched after it.
-  Future<void> _edit(DraftData? Function(DraftData fresh) change, {String source = 'Draft.edit'}) async {
+  Future<void> _edit(
+    DraftData? Function(DraftData fresh) change, {
+    String source = 'Draft.edit',
+    ActivityEvent? event,
+    String? logKey,
+    Duration logWindow = const Duration(seconds: 10),
+  }) async {
     final repo = _repo;
     final adminUid = _adminUid;
+    final actor = _actor; // Activity history (plan 1b): plain value, read before the await
     final notice = ref.read(editNoticeProvider.notifier);
     try {
       final status = await repo.updateDraft(change, adminUid: adminUid);
@@ -103,6 +123,7 @@ class DraftNotifier extends _$DraftNotifier {
         case DraftUpdateStatus.noDraft:
           notice.post(AdminCopy.draftNotReady);
         case DraftUpdateStatus.written:
+          if (event != null) activityLog.record(actor, event, key: logKey, window: logWindow);
         case DraftUpdateStatus.noWrite:
           break;
       }
@@ -118,13 +139,15 @@ class DraftNotifier extends _$DraftNotifier {
     final id = ref.read(newIdProvider)();
     final now = DateTime.now();
     state = const AsyncValue.loading();
-    state = await AsyncValue.guard(() => _edit((d) => addSectionTo(d, id: id, name: name, icon: icon, now: now), source: 'Draft.addSection'));
+    state = await AsyncValue.guard(() => _edit((d) => addSectionTo(d, id: id, name: name, icon: icon, now: now), source: 'Draft.addSection',
+        event: ActivityEvent(action: 'section.add', area: 'sections', summary: 'Added section "$name" (draft)', targetName: name)));
   }
 
   Future<void> updateSection(DraftSectionModel section) async {
     final now = DateTime.now();
     state = const AsyncValue.loading();
-    state = await AsyncValue.guard(() => _edit((d) => updateSectionIn(d, section, now), source: 'Draft.updateSection'));
+    state = await AsyncValue.guard(() => _edit((d) => updateSectionIn(d, section, now), source: 'Draft.updateSection',
+        event: ActivityEvent(action: 'section.edit', area: 'sections', summary: 'Edited section "${section.name}" (draft)', targetId: section.id, targetName: section.name)));
   }
 
   /// Returns a message when the section still has items (checked on the fresh
@@ -135,7 +158,8 @@ class DraftNotifier extends _$DraftNotifier {
     state = await AsyncValue.guard(() => _edit((d) {
           blocked = deleteSectionBlockedReason(d, sectionId); // reset on every run
           return blocked != null ? null : deleteSectionFrom(d, sectionId);
-        }, source: 'Draft.deleteSection'));
+        }, source: 'Draft.deleteSection',
+        event: ActivityEvent(action: 'section.delete', area: 'sections', summary: 'Deleted section "${_sectionName(sectionId)}" (draft)', targetId: sectionId, targetName: _sectionName(sectionId))));
     return blocked;
   }
 
@@ -143,12 +167,18 @@ class DraftNotifier extends _$DraftNotifier {
   Future<void> reorderSections(List<DraftSectionModel> reordered) {
     final ids = [for (final s in reordered) s.id];
     final now = DateTime.now();
-    return _edit((d) => reorderSectionsIn(d, ids, now), source: 'Draft.reorderSections');
+    return _edit((d) => reorderSectionsIn(d, ids, now),
+        source: 'Draft.reorderSections',
+        event: const ActivityEvent(action: 'section.reorder', area: 'sections', summary: 'Reordered the sections (draft)'),
+        logKey: 'section.reorder',
+        logWindow: const Duration(seconds: 30));
   }
 
   Future<void> toggleSectionActive(String sectionId) {
     final now = DateTime.now();
-    return _edit((d) => toggleSectionActiveIn(d, sectionId, now), source: 'Draft.toggleSectionActive');
+    return _edit((d) => toggleSectionActiveIn(d, sectionId, now),
+        source: 'Draft.toggleSectionActive',
+        event: ActivityEvent(action: 'section.toggle', area: 'sections', summary: 'Showed or hid section "${_sectionName(sectionId)}" (draft)', targetId: sectionId, targetName: _sectionName(sectionId)));
   }
 
   // ── Items ─────────────────────────────────────────────────────────────────
@@ -157,20 +187,33 @@ class DraftNotifier extends _$DraftNotifier {
     final id = ref.read(newIdProvider)();
     final now = DateTime.now();
     state = const AsyncValue.loading();
-    state = await AsyncValue.guard(() => _edit((d) => addItemTo(d, item, id: id, now: now), source: 'Draft.addItem'));
+    state = await AsyncValue.guard(() => _edit((d) => addItemTo(d, item, id: id, now: now), source: 'Draft.addItem',
+        event: ActivityEvent(action: 'item.add', area: 'items', summary: 'Added item "${item.name}" at ${rupeesText(item.price)} (draft)', targetId: id, targetName: item.name)));
   }
 
   /// The full Edit form. `available` is the LIVE sold-out switch, so the
   /// draft's current value always wins over the form's copy.
   Future<void> updateItem(DraftItemModel item) async {
     final now = DateTime.now();
+    final old = _itemById(item.id);
+    final priceMoved = old != null && old.price != item.price;
     state = const AsyncValue.loading();
-    state = await AsyncValue.guard(() => _edit((d) => updateItemIn(d, item, now), source: 'Draft.updateItem'));
+    state = await AsyncValue.guard(() => _edit((d) => updateItemIn(d, item, now), source: 'Draft.updateItem',
+        event: ActivityEvent(
+          action: priceMoved ? 'item.price' : 'item.edit',
+          area: 'items',
+          summary: priceMoved
+              ? 'Changed price of "${item.name}" ${priceChangeText(old.price, item.price)} (draft)'
+              : 'Edited item "${item.name}" (draft)',
+          targetId: item.id,
+          targetName: item.name,
+        )));
   }
 
   Future<void> deleteItem(String itemId) async {
     state = const AsyncValue.loading();
-    state = await AsyncValue.guard(() => _edit((d) => deleteItemFrom(d, itemId), source: 'Draft.deleteItem'));
+    state = await AsyncValue.guard(() => _edit((d) => deleteItemFrom(d, itemId), source: 'Draft.deleteItem',
+        event: ActivityEvent(action: 'item.delete', area: 'items', summary: 'Deleted item "${_itemName(itemId)}" (draft)', targetId: itemId, targetName: _itemName(itemId))));
   }
 
   /// L2b: the sold-out switch is LIVE for every role — it writes the published
@@ -182,19 +225,31 @@ class DraftNotifier extends _$DraftNotifier {
     final item = draft.items.where((i) => i.id == itemId).firstOrNull;
     if (item == null) return null;
     final next = !item.available;
-    final ok = await _setLive(itemId, next, source: 'Draft.toggleAvailable');
+    final ok = await _setLive(itemId, next, source: 'Draft.toggleAvailable', name: item.name);
     return ok ? next : null;
   }
 
   /// Sets availability live (used by the item form's "Available now" switch).
   Future<void> setItemAvailableLive(String itemId, bool available) =>
-      _setLive(itemId, available, source: 'Draft.setAvailableLive');
+      _setLive(itemId, available, source: 'Draft.setAvailableLive', name: _itemName(itemId));
 
   /// Never throws: a failure is logged and shown as a notice (nothing changed).
-  Future<bool> _setLive(String itemId, bool available, {required String source}) async {
+  Future<bool> _setLive(String itemId, bool available, {required String source, String? name}) async {
     final notice = ref.read(editNoticeProvider.notifier);
+    final actor = _actor;
     try {
       await _repo.setAvailabilityLive(itemId, available);
+      activityLog.record(
+        actor,
+        ActivityEvent(
+          action: 'item.availability',
+          area: 'items',
+          summary: soldOutSummary(name ?? 'an item', available),
+          targetId: itemId,
+          targetName: name,
+        ),
+        key: 'item.availability|$itemId|$available',
+      );
       return true;
     } catch (e, st) {
       logClientError(source, e, stackTrace: st);
@@ -206,9 +261,20 @@ class DraftNotifier extends _$DraftNotifier {
   /// L4: draft := what customers see now (from the publish-time snapshot).
   Future<String?> discardDraft() async {
     final undo = ref.read(lastOpUndoProvider.notifier);
+    final actor = _actor;
+    final n = ref.read(pendingChangesProvider).count;
     try {
       await _repo.discardDraft(_adminUid);
       undo.clear();
+      activityLog.record(
+        actor,
+        ActivityEvent(
+          action: 'menu.discard',
+          area: 'menu',
+          summary: n == null ? 'Discarded the unpublished changes' : 'Discarded $n unpublished change${n == 1 ? '' : 's'}',
+        ),
+        window: Duration.zero,
+      );
       return null;
     } catch (e, st) {
       logClientError('Sections.discardDraft', e, stackTrace: st);
@@ -220,16 +286,23 @@ class DraftNotifier extends _$DraftNotifier {
   /// Draft only: needs Publish like any other item edit.
   Future<void> setNotesAllowedForSection(String sectionId, bool allowed) {
     final now = DateTime.now();
-    return _edit((d) => setNotesAllowedForSectionIn(d, sectionId, allowed, now), source: 'Draft.setNotesAllowedForSection');
+    return _edit((d) => setNotesAllowedForSectionIn(d, sectionId, allowed, now),
+        source: 'Draft.setNotesAllowedForSection',
+        event: ActivityEvent(action: 'section.notes', area: 'sections', summary: 'Turned notes ${allowed ? 'on' : 'off'} for all items in "${_sectionName(sectionId)}" (draft)', targetId: sectionId, targetName: _sectionName(sectionId)));
   }
 
   /// L8: reorder inside a section (draft: needs Publish like any item edit).
   Future<void> moveItem(String itemId, int delta) =>
-      _edit((d) => moveItemIn(d, itemId, delta), source: 'Draft.moveItem');
+      _edit((d) => moveItemIn(d, itemId, delta),
+          source: 'Draft.moveItem',
+          event: ActivityEvent(action: 'item.move', area: 'items', summary: 'Moved "${_itemName(itemId)}" ${delta < 0 ? 'up' : 'down'} (draft)', targetId: itemId, targetName: _itemName(itemId)),
+          logWindow: const Duration(seconds: 30));
 
   Future<void> toggleItemActive(String itemId) {
     final now = DateTime.now();
-    return _edit((d) => toggleItemActiveIn(d, itemId, now), source: 'Draft.toggleItemActive');
+    return _edit((d) => toggleItemActiveIn(d, itemId, now),
+        source: 'Draft.toggleItemActive',
+        event: ActivityEvent(action: 'item.visibility', area: 'items', summary: 'Showed or hid "${_itemName(itemId)}" (draft)', targetId: itemId, targetName: _itemName(itemId)));
   }
 
   // ── Bulk Import ───────────────────────────────────────────────────────────
@@ -243,12 +316,22 @@ class DraftNotifier extends _$DraftNotifier {
   }) async {
     // Don't touch `state` here: BulkImportPage never ref.watches draftProvider,
     // so the notifier may be auto-disposed by the time the write returns.
+    final actor = _actor;
     final status = await _repo.updateDraft(
       (d) => appendImportTo(d, newSections: newSections, newItems: newItems),
       adminUid: _adminUid,
     );
     if (status == DraftUpdateStatus.timedOut) throw StateError(AdminCopy.savingTimedOut);
     if (status == DraftUpdateStatus.noDraft) throw StateError(AdminCopy.draftNotReady);
+    activityLog.record(
+      actor,
+      ActivityEvent(
+        action: 'item.import',
+        area: 'items',
+        summary: 'Imported ${newItems.length} item${newItems.length == 1 ? '' : 's'} and ${newSections.length} section${newSections.length == 1 ? '' : 's'} (draft)',
+      ),
+      window: Duration.zero,
+    );
   }
 
   // ── Phase 1a admin tools: transactional operations + Undo ─────────────────
@@ -263,9 +346,13 @@ class DraftNotifier extends _$DraftNotifier {
     OpResult Function(DraftData fresh, OpContext ctx) op, {
     required String Function(OpResult r) doneText,
     bool needsBusiness = true,
+    String action = 'item.bulk',
+    String area = 'items',
+    String detail = '',
   }) async {
     final repo = _repo;
     final adminUid = _adminUid;
+    final actor = _actor;
     final undo = ref.read(lastOpUndoProvider.notifier);
     final loadBusiness = ref.read(freshBusinessLoaderProvider);
     final clock = ref.read(adminClockProvider);
@@ -301,6 +388,11 @@ class DraftNotifier extends _$DraftNotifier {
     OpOutcome applied(OpResult r) {
       final text = doneText(r);
       undo.set(LastOp(label: text, patch: r.inverse, until: clock().add(undoWindow)));
+      activityLog.record(
+        actor,
+        ActivityEvent(action: action, area: area, summary: '${text.endsWith('.') ? text.substring(0, text.length - 1) : text}${detail.isEmpty ? '' : ': $detail'} (draft)'),
+        window: Duration.zero,
+      );
       return OpOutcome(OpStatus.applied, text, r);
     }
 
@@ -344,6 +436,7 @@ class DraftNotifier extends _$DraftNotifier {
     if (op == null) return const OpOutcome(OpStatus.nothing, '');
     final repo = _repo;
     final adminUid = _adminUid;
+    final actor = _actor;
     final undo = ref.read(lastOpUndoProvider.notifier);
 
     UndoResult? res;
@@ -367,6 +460,13 @@ class DraftNotifier extends _$DraftNotifier {
     undo.clear();
     final r = res;
     if (r == null) return const OpOutcome(OpStatus.failed, AdminCopy.draftNotReady);
+    if (r.changed) {
+      activityLog.record(
+        actor,
+        ActivityEvent(action: 'undo', area: 'items', summary: 'Undid: ${op.label} (draft)'),
+        window: Duration.zero,
+      );
+    }
     return OpOutcome(
       r.changed ? OpStatus.applied : OpStatus.nothing,
       AdminCopy.undoOutcome(r.restored, r.skipped),
@@ -380,41 +480,61 @@ class DraftNotifier extends _$DraftNotifier {
   Future<OpOutcome> moveSelected(List<String> ids, String? target) => applyOp(
         (d, c) => moveItems(d, ids, target, c),
         doneText: (r) => 'Moved ${_n(r.changed)}.',
+        action: 'item.move',
+        detail: namesPreview(_itemNames(ids)),
       );
 
   Future<OpOutcome> mergeSection(String from, String? into, {required bool deleteSource}) => applyOp(
         (d, c) => mergeSections(d, from: from, into: into, deleteSource: deleteSource, c: c),
         doneText: (r) =>
             'Merged. ${_n(r.changed)} moved${r.inverse.removedSections.isNotEmpty ? ', section deleted' : ''}.',
+        action: 'section.merge',
+        area: 'sections',
+        detail: '"${_sectionName(from)}" into ${into == null ? 'Chef Special only' : '"${_sectionName(into)}"'}',
       );
 
   Future<OpOutcome> bulkActive(List<String> ids, bool active) => applyOp(
         (d, c) => bulkSetActive(d, ids, active, c),
         doneText: (r) => 'Updated ${_n(r.changed)}.',
         needsBusiness: false,
+        action: 'item.visibility',
+        detail: '${active ? 'shown' : 'hidden'}: ${namesPreview(_itemNames(ids))}',
       );
 
   Future<OpOutcome> bulkNotes(List<String> ids, bool allowed) => applyOp(
         (d, c) => bulkSetNoteAllowed(d, ids, allowed, c),
         doneText: (r) => 'Updated ${_n(r.changed)}.',
         needsBusiness: false,
+        action: 'item.notes',
+        detail: 'notes ${allowed ? 'on' : 'off'}: ${namesPreview(_itemNames(ids))}',
       );
 
   Future<OpOutcome> bulkChef(List<String> ids, bool on) => applyOp(
         (d, c) => bulkSetChefSpecial(d, ids, on, c),
         doneText: (r) => 'Updated ${_n(r.changed)}.',
         needsBusiness: false,
+        action: 'item.chef',
+        detail: 'Chef Special ${on ? 'on' : 'off'}: ${namesPreview(_itemNames(ids))}',
       );
 
-  Future<OpOutcome> saveQuickItem(String id, QuickItemEdit edit) => applyOp(
-        (d, c) => quickEditItem(d, id, edit, c),
-        doneText: (r) => 'Saved “${edit.name.trim()}”.',
-      );
+  Future<OpOutcome> saveQuickItem(String id, QuickItemEdit edit) {
+    final old = _itemById(id);
+    final priceMoved = old != null && old.price != edit.price;
+    return applyOp(
+      (d, c) => quickEditItem(d, id, edit, c),
+      doneText: (r) => 'Saved “${edit.name.trim()}”.',
+      action: priceMoved ? 'item.price' : 'item.edit',
+      detail: priceMoved ? 'price ${priceChangeText(old.price, edit.price)}' : '',
+    );
+  }
 
   Future<OpOutcome> saveQuickSection(String id, {required String name, required bool active}) => applyOp(
         (d, c) => quickEditSection(d, id, name: name, active: active, c: c),
         doneText: (r) => 'Section saved.',
         needsBusiness: false,
+        action: 'section.edit',
+        area: 'sections',
+        detail: '"${name.trim()}"',
       );
 
   /// Bulk price. After a timeout that could not be verified the price tool is
@@ -427,6 +547,8 @@ class DraftNotifier extends _$DraftNotifier {
       (d, c) => bulkPrice(d, ids, change, c),
       doneText: (r) => 'Changed ${r.changed} price${r.changed == 1 ? '' : 's'}.',
       needsBusiness: false,
+      action: 'item.bulk.price',
+      detail: '${change.mode == PriceMode.percent ? '${change.amount}%' : '₹${change.amount}'} on ${namesPreview(_itemNames(ids))}',
     );
     if (outcome.afterTimeout) lock.lockUntil(clock().add(priceLockWindow));
     return outcome;
@@ -436,13 +558,28 @@ class DraftNotifier extends _$DraftNotifier {
         (d, c) => deleteItems(d, ids, c),
         doneText: (r) => 'Deleted ${_n(r.changed)}.',
         needsBusiness: false,
+        action: 'item.delete',
+        detail: namesPreview(_itemNames(ids)),
       );
 
   // ── Publish ───────────────────────────────────────────────────────────────
 
+  /// Static-style helper: takes everything it needs as arguments, so it keeps
+  /// working after this auto-disposed notifier is gone.
+  static Future<void> _saveRecoveryPoint(RecoveryRepository recovery, ActivityActor actor) async {
+    try {
+      await recovery.savePointFromPublished(actor);
+    } catch (e, st) {
+      logClientWarn('Recovery.save', e, stackTrace: st);
+    }
+  }
+
   Future<void> publishMenu() async {
     final undo = ref.read(lastOpUndoProvider.notifier);
     final notice = ref.read(editNoticeProvider.notifier);
+    final actor = _actor;
+    final recovery = ref.read(recoveryRepositoryProvider);
+    final changes = ref.read(pendingChangesProvider).count;
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       final draft = _draft();
@@ -455,6 +592,17 @@ class DraftNotifier extends _$DraftNotifier {
         return; // Undo stays: nothing was published
       }
       undo.clear(); // published: nothing left to undo against
+      activityLog.record(
+        actor,
+        ActivityEvent(
+          action: 'menu.publish',
+          area: 'menu',
+          summary: changes == null ? 'Published the menu — LIVE' : 'Published the menu ($changes change${changes == 1 ? '' : 's'}) — LIVE',
+        ),
+        window: Duration.zero,
+      );
+      // Recovery point (plan 1b part R): best effort, never blocks or fails the Publish.
+      if (actor != null) unawaited(_saveRecoveryPoint(recovery, actor));
       ref.invalidate(menuControllerProvider);
     });
   }

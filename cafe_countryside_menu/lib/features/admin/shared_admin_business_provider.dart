@@ -5,7 +5,10 @@ import '../menu/presentation/menu_provider.dart';
 import '../shared/models/business_model.dart';
 import '../shared/models/promotion_models.dart';
 import '../shared/repositories/business_repository.dart';
+import '../../core/activity/activity_log.dart';
 import '../../core/logging/client_log.dart';
+import 'auth/auth_provider.dart';
+import 'team/team_providers.dart' show actorFromAdmin;
 
 /// Fresh (never cached) business document for the admin pages that own a
 /// slice of it: Sections (system sections) and Promotions. Writes go through
@@ -21,12 +24,15 @@ class AdminBusinessNotifier extends AsyncNotifier<BusinessModel> {
     state = await AsyncValue.guard(() async => await _repo.fetchBusiness() ?? BusinessModel.empty());
   }
 
-  Future<String?> _run(Future<BusinessModel> Function(BusinessModel cur) op) async {
+  Future<String?> _run(Future<BusinessModel> Function(BusinessModel cur) op, {ActivityEvent? event}) async {
     final cur = state.asData?.value;
     if (cur == null) return 'Still loading — try again in a moment.';
+    // Plain value captured BEFORE the await (auto-disposed notifier).
+    final actor = actorFromAdmin(ref.read(currentAdminProvider).asData?.value);
     try {
       state = AsyncData(await op(cur));
       ref.invalidate(businessProvider); // Dashboard / customer pages re-read it
+      if (event != null) activityLog.record(actor, event);
       return null;
     } catch (e, st) {
       // The web SDK wraps exceptions thrown inside a transaction callback, so
@@ -43,7 +49,12 @@ class AdminBusinessNotifier extends AsyncNotifier<BusinessModel> {
   Future<String?> saveSystemSections(List<SystemSection> list) => _run((cur) async {
         final rev = await _repo.saveSystemSections(list, expectedRev: cur.systemSectionsRev);
         return cur.copyWith(systemSections: list, systemSectionsRev: rev);
-      });
+      },
+          event: const ActivityEvent(
+            action: 'systemSections.save',
+            area: 'sections',
+            summary: 'Changed the special sections (Chef Special / Bestsellers) — LIVE',
+          ));
 
   Future<String?> savePromotions(
     List<Promotion> list, {
@@ -63,12 +74,22 @@ class AdminBusinessNotifier extends AsyncNotifier<BusinessModel> {
           promotionsRev: rev,
           firstLoadPopup: firstLoad ?? cur.firstLoadPopup,
         );
-      });
+      },
+          event: ActivityEvent(
+            action: 'promo.save',
+            area: 'promotions',
+            summary: 'Saved promotions (${list.length}) and pop-up settings — LIVE',
+          ));
 
   Future<String?> saveFirstLoadPopup(FirstLoadPopup popup) => _run((cur) async {
         await _repo.saveFirstLoadPopup(popup);
         return cur.copyWith(firstLoadPopup: popup);
-      });
+      },
+          event: const ActivityEvent(
+            action: 'popup.save',
+            area: 'promotions',
+            summary: 'Changed the first-load pop-up — LIVE',
+          ));
 }
 
 final adminBusinessProvider =

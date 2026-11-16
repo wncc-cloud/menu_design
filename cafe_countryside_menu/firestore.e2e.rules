@@ -142,11 +142,137 @@ service cloud.firestore {
       allow create: if logShapeOk() && (boundedLogOk(logId) || adminLogOk());
     }
 
-    // Admins can read their own document
-    // Only owner can add or modify admin accounts
+    // ---- Phase 1b: Team & access, Activity history, Recovery points ------
+    // See plan/phase1b.md. Everything below is ADDITIVE except the admins block.
+
+    // The ONE account allowed to delete menu recovery points (plan 1b, part R).
+    // MUST equal kRecoveryDeleterEmail in lib/core/constants/app_constants.dart
+    // (test/phase1b_rules_sync_test.dart parses this file and compares).
+    function isRecoveryAdmin() {
+      return isOwner()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() == 'singh.jitendra1620@gmail.com';
+    }
+
+    // A new admin doc made by the Link button: exactly these keys, the email is
+    // the one Google reported in the person's own access request, and the same
+    // batch must delete that request.
+    function newAdminOk(uid) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['uid', 'email', 'name', 'role', 'active', 'createdAt', 'linkedBy', 'linkedAt'])
+        && d.keys().hasAll(['uid', 'email', 'name', 'role', 'active', 'createdAt', 'linkedBy', 'linkedAt'])
+        && d.uid == uid
+        && d.role in ['owner', 'manager', 'staff']
+        && d.active == true
+        && d.name is string && d.name.size() <= 100
+        && d.createdAt == request.time
+        && d.linkedAt == request.time
+        && d.linkedBy == request.auth.uid
+        && exists(/databases/$(database)/documents/adminRequests/$(uid))
+        && d.email == get(/databases/$(database)/documents/adminRequests/$(uid)).data.email
+        && !existsAfter(/databases/$(database)/documents/adminRequests/$(uid));
+    }
+
+    // Admins: a person reads ONLY their own doc; the owner reads and manages all.
+    // Nobody can change or delete their OWN doc, so at least one owner always
+    // remains (an owner can only be demoted by another owner, who stays one).
+    // An update may touch only the listed keys, so older docs that have extra or
+    // missing fields keep working.
     match /admins/{uid} {
-      allow read: if isSignedIn() && request.auth.uid == uid;
-      allow write: if isOwner();
+      allow get: if (isSignedIn() && request.auth.uid == uid) || isOwner();
+      allow list: if isOwner();
+      allow create: if isOwner() && request.auth.uid != uid && newAdminOk(uid);
+      allow update: if isOwner() && request.auth.uid != uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['role', 'active', 'name', 'updatedAt', 'updatedBy'])
+        && request.resource.data.role in ['owner', 'manager', 'staff']
+        && request.resource.data.active is bool
+        && (!('updatedBy' in request.resource.data) || request.resource.data.updatedBy == request.auth.uid);
+      allow delete: if isOwner() && request.auth.uid != uid;
+    }
+
+    // "This Google account tried to open the admin panel and has no access."
+    // The doc id is the person's own uid; the email is pinned to what Google
+    // reports. KILL SWITCH: change `create`/`update` to `if false` and deploy.
+    match /adminRequests/{uid} {
+      allow get, list, delete: if isOwner();
+      allow create: if isSignedIn() && request.auth.uid == uid
+        && request.auth.token.email_verified == true
+        && !exists(/databases/$(database)/documents/admins/$(uid))
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'displayName', 'firstAt', 'lastAt', 'attempts'])
+        && request.resource.data.keys().hasAll(['uid', 'email', 'firstAt', 'lastAt', 'attempts'])
+        && request.resource.data.uid == uid
+        && request.resource.data.email is string
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.get('displayName', '') is string
+        && request.resource.data.get('displayName', '').size() <= 100
+        && request.resource.data.firstAt == request.time
+        && request.resource.data.lastAt == request.time
+        && request.resource.data.attempts == 1;
+      allow update: if isSignedIn() && request.auth.uid == uid
+        && !exists(/databases/$(database)/documents/admins/$(uid))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastAt', 'attempts', 'displayName'])
+        && request.resource.data.get('displayName', '') is string
+        && request.resource.data.get('displayName', '').size() <= 100
+        && request.resource.data.lastAt == request.time
+        && request.resource.data.attempts == resource.data.attempts + 1
+        && request.resource.data.attempts <= 999;
+    }
+
+    // Who did what, where, when. Create-only. Only the owner reads. Delete only
+    // once the entry is older than its retainDays (7, or 90 for access events),
+    // judged on SERVER time, so a wrong device clock cannot delete fresh rows.
+    // KILL SWITCH: change `create` to `if false` and deploy.
+    match /adminActivity/{id} {
+      allow get, list: if isOwner();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly([
+             'at', 'clientAt', 'actorUid', 'actorName', 'actorEmail', 'actorRole', 'action', 'area',
+             'summary', 'targetId', 'targetName', 'device', 'retainDays', 'build', 'schemaVersion'])
+        && request.resource.data.keys().hasAll([
+             'at', 'actorUid', 'actorRole', 'action', 'area', 'summary', 'retainDays', 'schemaVersion'])
+        && request.resource.data.at == request.time
+        && request.resource.data.actorUid == request.auth.uid
+        && request.resource.data.actorRole in ['owner', 'manager', 'staff']
+        && request.resource.data.action is string && request.resource.data.action.size() <= 60
+        && request.resource.data.area is string && request.resource.data.area.size() <= 30
+        && request.resource.data.summary is string && request.resource.data.summary.size() <= 300
+        && request.resource.data.get('actorName', '') is string && request.resource.data.get('actorName', '').size() <= 100
+        && request.resource.data.get('actorEmail', '') is string && request.resource.data.get('actorEmail', '').size() <= 200
+        && request.resource.data.get('targetId', '') is string && request.resource.data.get('targetId', '').size() <= 100
+        && request.resource.data.get('targetName', '') is string && request.resource.data.get('targetName', '').size() <= 200
+        && request.resource.data.get('device', '') is string && request.resource.data.get('device', '').size() <= 80
+        && request.resource.data.get('build', '') is string && request.resource.data.get('build', '').size() <= 80
+        && request.resource.data.retainDays in [7, 90]
+        && request.resource.data.schemaVersion == 1;
+      allow update: if false;
+      allow delete: if isOwner()
+        && resource.data.at <= request.time - duration.value(resource.data.retainDays, 'd');
+    }
+
+    // Recovery points: the menu draft exactly as published, saved after each
+    // Publish. Immutable. Only the owner reads (and restores into the DRAFT).
+    // Only isRecoveryAdmin() may delete. KILL SWITCH: `create` -> `if false`.
+    match /menuRecovery/{id} {
+      allow get, list: if isOwner();
+      allow create: if isOwnerOrManager()
+        && request.resource.data.keys().hasOnly([
+             'at', 'day', 'publishedBy', 'publishedByName', 'menuVersion', 'sections', 'items',
+             'sectionCount', 'itemCount', 'schemaVersion'])
+        && request.resource.data.keys().hasAll([
+             'at', 'day', 'publishedBy', 'sections', 'items', 'sectionCount', 'itemCount', 'schemaVersion'])
+        && request.resource.data.at == request.time
+        && request.resource.data.publishedBy == request.auth.uid
+        && request.resource.data.day is string
+        && request.resource.data.day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.get('publishedByName', '') is string
+        && request.resource.data.get('publishedByName', '').size() <= 100
+        && request.resource.data.sections is list
+        && request.resource.data.items is list
+        && request.resource.data.items.size() <= 1500
+        && request.resource.data.schemaVersion == 1;
+      allow update: if false;
+      allow delete: if isRecoveryAdmin();
     }
   }
 }

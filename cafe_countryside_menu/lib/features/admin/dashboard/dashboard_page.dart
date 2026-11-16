@@ -14,6 +14,7 @@ import '../../order/providers/cafe_status_provider.dart';
 import '../sections/sections_provider.dart';
 import '../auth/auth_provider.dart';
 import '../menu_check/menu_check_tile.dart';
+import '../team/owner_tools_cards.dart';
 import 'menu_find_box.dart';
 import '../../shared/widgets/publish_banner.dart';
 
@@ -279,6 +280,7 @@ class DashboardPage extends ConsumerWidget {
                     subtitle: 'Errors and warnings from the app; clear old ones',
                     onTap: () => context.push('/admin/bug-logs'),
                   ),
+                  const OwnerToolsCards(),
                   const SizedBox(height: 32),
                   Text(
                     'Backup',

@@ -5,7 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'features/admin/auth/admin_guard.dart';
+import 'features/admin/activity/activity_page.dart';
 import 'features/admin/auth/login_page.dart';
+import 'features/admin/recovery/recovery_page.dart';
+import 'features/admin/team/team_page.dart';
 import 'features/admin/bug_logs/bug_logs_page.dart';
 import 'features/admin/dashboard/dashboard_page.dart';
 import 'features/admin/items/items_page.dart';
@@ -97,6 +100,18 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/admin/bug-logs',
       builder: (_, _) => const AdminGuard(child: BugLogsPage()),
+    ),
+    GoRoute(
+      path: '/admin/team',
+      builder: (_, _) => const AdminGuard(child: TeamPage()),
+    ),
+    GoRoute(
+      path: '/admin/activity',
+      builder: (_, _) => const AdminGuard(child: ActivityPage()),
+    ),
+    GoRoute(
+      path: '/admin/recovery',
+      builder: (_, _) => const AdminGuard(child: RecoveryPage()),
     ),
     GoRoute(
       path: '/admin/settings',

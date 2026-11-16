@@ -13,6 +13,11 @@ class AppConstants {
   static const String menuCollection = 'menu';
   static const String menuDraftCollection = 'menuDraft';
 
+  // Phase 1b (plan/phase1b.md)
+  static const String adminRequestsCollection = 'adminRequests';
+  static const String adminActivityCollection = 'adminActivity';
+  static const String menuRecoveryCollection = 'menuRecovery';
+
   // Firestore document IDs
   static const String businessDocId = 'default';
   static const String menuCurrentDocId = 'current';
@@ -26,3 +31,12 @@ class AppConstants {
       'https://api.cloudinary.com/v1_1/dzhfgtolf/image/upload';
   static const String cloudinaryFolder = 'cafe_menu';
 }
+
+/// The ONE account allowed to delete menu recovery points. MUST equal
+/// isRecoveryAdmin() in firestore.rules (test/phase1b_rules_sync_test.dart
+/// compares them). The rules are the real lock; this only decides whether the
+/// button is shown.
+const kRecoveryDeleterEmail = 'singh.jitendra1620@gmail.com';
+
+/// How many recent change DAYS keep a recovery point the owner can restore.
+const kRecoveryKeepDays = 5;
