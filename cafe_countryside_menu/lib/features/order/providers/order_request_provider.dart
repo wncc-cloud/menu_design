@@ -34,6 +34,10 @@ const _useLocalEmulator = bool.fromEnvironment('USE_FIREBASE_EMULATOR');
 /// existed.
 const _useDevPos = bool.fromEnvironment('USE_DEV_POS');
 
+/// Local testing against dev only: no App Check token (localhost cannot get one).
+/// Ignored unless USE_DEV_POS is also set, so it can never affect a prod build.
+const _skipAppCheck = bool.fromEnvironment('SKIP_APP_CHECK');
+
 @riverpod
 OrderRequestRepository orderRequestRepository(Ref ref) {
   return const OrderRequestRepository(
@@ -42,6 +46,10 @@ OrderRequestRepository orderRequestRepository(Ref ref) {
         ? 'AIzaSyDaSu24dx-KnSQ7GDtuCtKQVrhwiLSOya0'
         : 'AIzaSyCi8WM2k2-HZBd_eS6gnI5ZjchA7DCztuE',
     businessId: 'why-not-cafe',
-    useLocalEmulator: _useLocalEmulator,
+    // USE_DEV_POS wins: menu + admin can run on the local emulators while the
+    // ORDERS go to the real why-not-cafe-dev project (and show up in the dev
+    // billing app). Without USE_DEV_POS nothing changes.
+    useLocalEmulator: _useLocalEmulator && !_useDevPos,
+    skipAppCheck: _skipAppCheck && _useDevPos,
   );
 }

@@ -54,6 +54,13 @@ class OrderRequestRepository {
   /// existed.
   final bool useLocalEmulator;
 
+  /// Local-testing only (`--dart-define=SKIP_APP_CHECK=true`, honoured ONLY
+  /// together with USE_DEV_POS, see order_request_provider.dart): send the
+  /// requests with no App Check token. `localhost` cannot get one (the dev
+  /// reCAPTCHA key is not registered for it) and the dev project does not
+  /// enforce App Check. Never true in a real build.
+  final bool skipAppCheck;
+
   /// Tests inject a fake client; real builds leave it null (plain `http`).
   final http.Client? client;
 
@@ -65,6 +72,7 @@ class OrderRequestRepository {
     required this.posWebApiKey,
     required this.businessId,
     this.useLocalEmulator = false,
+    this.skipAppCheck = false,
     this.client,
     this.retryDelay = const Duration(milliseconds: 1500),
   });
@@ -98,8 +106,12 @@ class OrderRequestRepository {
                 'documents/businesses/$businessId/customerOrderRequests/$requestId?key=$posWebApiKey',
       );
 
+  /// The App Check header, or nothing when there is no token (local testing).
+  static Map<String, String> _appCheckHeader(String token) => token.isEmpty ? const {} : {'X-Firebase-AppCheck': token};
+
   Future<String> _requireToken() async {
     if (useLocalEmulator) return 'local-emulator-test-token';
+    if (skipAppCheck) return ''; // no header is sent for an empty token
     final token = await PosAppCheckService.getToken();
     if (token == null) {
       throw const AppCheckTokenException(
@@ -141,7 +153,7 @@ class OrderRequestRepository {
       try {
         response = await _post(
           _createUri(id),
-          {'X-Firebase-AppCheck': token, 'Content-Type': 'application/json'},
+          {..._appCheckHeader(token), 'Content-Type': 'application/json'},
           jsonEncode(_encodeFields(body)),
         );
       } catch (e, st) {
@@ -214,9 +226,9 @@ class OrderRequestRepository {
   /// True when our own order id can be read back. Never throws, never logs.
   Future<bool> _existsQuietly(String id) async {
     try {
-      final token = useLocalEmulator ? 'local-emulator-test-token' : await PosAppCheckService.getToken();
+      final token = useLocalEmulator ? 'local-emulator-test-token' : (skipAppCheck ? '' : await PosAppCheckService.getToken());
       if (token == null) return false;
-      final r = await _get(_documentUri(id), {'X-Firebase-AppCheck': token});
+      final r = await _get(_documentUri(id), _appCheckHeader(token));
       return r.statusCode == 200;
     } catch (_) {
       return false;
@@ -253,7 +265,7 @@ class OrderRequestRepository {
   Future<bool?> fetchCafeOpen({Duration timeout = const Duration(seconds: 6)}) async {
     try {
       final token = await _requireToken();
-      final response = await _get(_cafeStatusUri, {'X-Firebase-AppCheck': token}).timeout(timeout);
+      final response = await _get(_cafeStatusUri, _appCheckHeader(token)).timeout(timeout);
       _rememberServerOffset(response);
       if (response.statusCode != 200) {
         // 404 = "not published yet": normal. Anything else used to vanish
@@ -286,7 +298,7 @@ class OrderRequestRepository {
 
     final http.Response response;
     try {
-      response = await _get(_documentUri(requestId), {'X-Firebase-AppCheck': token});
+      response = await _get(_documentUri(requestId), _appCheckHeader(token));
     } catch (e, st) {
       logClientWarn('OrderRequest.getRequest', e, stackTrace: st);
       throw const OrderRequestException('Could not check your order status right now.');
