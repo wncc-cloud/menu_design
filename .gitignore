@@ -41,3 +41,7 @@ cafe_countryside_menu/.firebase/hosting.YnVpbGRcd2Vi.cache
 
 # Private source maps (scripts/build-prod.ps1); local only, one per build
 deploy_backups/sourcemaps/
+
+# Private data and local captures: the daily orders export holds customer names and phone numbers. NEVER commit.
+*Daily Backup*Orders*.csv
+/screencapture-*.png

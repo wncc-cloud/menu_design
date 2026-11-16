@@ -4,6 +4,25 @@ All notable changes to the planning documents are recorded here.
 
 ---
 
+## v9.0 — Phase 1b: Team & access, Activity history, Menu recovery (built locally, not committed, not deployed)
+
+### Added
+- **Team & access** (owner only): a Google account with no access now leaves a request (email, name, tries, last time) instead of a dead end; the owner presses Link, picks Owner / Manager / Staff. Role change, turn off / on, "what each role can do" table (read from the permission code). Nobody can change their own access, so an owner always remains.
+- **Activity history** (owner only): who did what, where (screen / item) and when, in India time, for items, sections, publish / discard / undo, sold-out switch, promotions, settings and access changes. Filters by person and area. **Delete history older than 7 days** (access changes 90 days); the rules refuse to delete anything younger.
+- **Menu recovery**: a copy of the menu is saved after every Publish, with a **Preview** (item-by-item changes + the full menu at that time) where you can tick only the changes you want to restore; the owner can restore any of the last 5 change days into the draft, then Publish. Only `singh.jitendra1620@gmail.com` can delete older recovery points (enforced in the rules).
+- Google account chooser on admin login (so a denied person can pick another account).
+
+### Changed
+- Access Denied page now says why: access requested / access turned off / could not check (a connection error never creates a request).
+- Firestore rules: new `adminRequests`, `adminActivity`, `menuRecovery`; `admins` gets an owner list, shape checks and the self-edit guard. `clientLogs`, menu, draft and business rules are untouched.
+
+### Tests
+- 757 Flutter tests pass (123 new); rules: 146 new checks plus the 58 + 15 existing ones unchanged.
+
+Plan: `plan/phase1b.md` · owner guide: `plan/owner_guide_1b.md`.
+
+---
+
 ## v8.0 — Phase 1a: admin speed tools (built on branch `admin-panel-optimisation`, not yet deployed)
 
 ### Restored (was deployed 2026-09-27, then lost when Phase 1 was built from a branch that never contained it)

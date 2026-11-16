@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-11-09T12:16:35.878Z
-> Files: 12 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-11-16T15:58:47.423Z
+> Files: 127 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ../../../../../../private/tmp/claude-502/-Users-wncc-Documents-development-projects-menu-design/5b8fb5be-2a0d-47f0-8346-dc05e8e6d13d/scratchpad/
 
@@ -40,7 +40,48 @@
 
 ## ../billing-cafe/phase_plan/
 
-- `phase25_payment_flow.md` — Phase 25 — Online payment for self-orders ("pay in the app, cashier approves") (~9253 tok)
+- `phase25_payment_flow.md` — Phase 25 — moved (~272 tok)
+
+## ../billing-cafe/phase_plan/phase25/
+
+- `00_README.md` — Phase 25 — Online payment for self-orders ("pay in the app, cashier approves") (~2474 tok)
+- `01_design.md` — 01 — Final design (read first) (~4365 tok)
+- `02_review_findings.md` — 02 — Review findings (code audit, 2026-11-09) (~2474 tok)
+- `03_edge_case_register.md` — 03 — Edge case register (~2717 tok)
+- `04_refund_and_status_guide.md` — 04 — Refund statuses, refund process, partial payment and partial refund (~1814 tok)
+- `05_policy_pages_draft.md` — 05 — Policy pages (English text; Hindi in 05b) (~1181 tok)
+- `05b_hindi_text_draft.md` — 05b — Hindi text draft (to be checked by a Hindi speaker before release) (~1730 tok)
+- `06_owner_checklist.md` — 06 — Owner checklist (every manual step, in order) (~3795 tok)
+- `07_provider_contract.md` — 07 — Payment provider contract (so the gateway can be changed later) (~3436 tok)
+- `08_api_and_data_contracts.md` — 08 — API and data contracts (exact shapes) (~5173 tok)
+- `09_build_conventions.md` — 09 — Build conventions (the details nobody should have to invent) (~2413 tok)
+- `10_inc_A_server_skeleton.md` — Increment A — Server skeleton (no money, no real gateway) (~1781 tok)
+- `11_inc_B_settings_killswitch.md` — Increment B — Settings, kill switch and `onlineConfig` (still no money) (~1506 tok)
+- `12_inc_C_pricing_start_payment.md` — Increment C — Pricing, staging cart, `onlineStart`, `onlineStatus` (fake provider) (~1425 tok)
+- `13_inc_D_webhook_state_machine.md` — Increment D — Webhook, capture, promotion, timers (fake provider) (~2132 tok)
+- `14_inc_E_counter_rules_approve.md` — Increment E — Rules and the counter: see it, claim it, approve it (~2406 tok)
+- `15_inc_F_refunds.md` — Increment F — Refunds (reject, expiry, item, excess, cancel) and the Admin Payments screen (~2569 tok)
+- `16_inc_G_menu_app_customer.md` — Increment G — Menu app: customer choice, status page, recovery, policy pages (~1894 tok)
+- `17_inc_H_real_gateway.md` — Increment H — Blaze, secrets and the real gateway adapter (TEST mode, DEV only) (~1860 tok)
+- `18_inc_I_hardening.md` — Increment I — Hardening: threat model, chaos, breaker, reconciliation, monitoring, review (~1336 tok)
+- `19_inc_J_rollout.md` — Increment J — Rollout (DEV UAT, PROD with the switch OFF, staff test, low cap) (~1112 tok)
+- `20_inc_K_auto_approve.md` — Increment K — Optional auto-approve (immediate, or after N minutes) (~1301 tok)
+- `21_runbooks.md` — 21 — Runbooks (written now so nobody improvises with money) (~1367 tok)
+- `22_environments.md` — 22 — Environments, test stages, and the single menu project (~1403 tok)
+- `23_staff_guide.md` — 23 — Staff guide: online-paid orders (draft; finalised and printed in Increment J) (~1099 tok)
+
+## ../billing-cafe/phase_plan/phase25_pre_order_link/
+
+- `00_README.md` — Phase 25-pre — Order link + add-on requests (pay later only) (~1306 tok)
+- `01_design.md` — 01 — Design (read first) (~4645 tok)
+- `02_code_audit.md` — 02 — Code audit and review (2026-11-16) (~2146 tok)
+- `03_edge_cases.md` — 03 — Edge case register (~1769 tok)
+- `04_inc_A_data_rules_settings.md` — Increment A — Data, rules and the Admin settings (invisible to customers) (~1051 tok)
+- `05_inc_B_publish_and_staff_ui.md` — Increment B — Publish the link with every order, and the staff controls (~1726 tok)
+- `06_inc_C_customer_page_view.md` — Increment C — Customer link page (view only) — MILESTONE 1 (~1245 tok)
+- `07_inc_D_addon_requests.md` — Increment D — Add items from the link; the cashier's ADD-ON card — MILESTONE 2 (THE FEATURE) (~1842 tok)
+- `08_inc_E_whatsapp_qr.md` — Increment E — Send the link: WhatsApp, bill QR, status page (optional, can run in parallel) (~1060 tok)
+- `09_owner_checklist.md` — 09 — Owner checklist (decisions and manual steps) (~589 tok)
 
 ## ./
 
@@ -59,6 +100,72 @@
 
 ## 1a-L0 additions (admin-panel-optimisation branch)
 
+
+## C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/02e2a1e6-8036-488f-bcc3-ded5cd4ba5e9/scratchpad/
+
+- `m_section.md` — M. Gaps filled (2026-11-16, late night): what was checked, what it showed, corrections, new risks (~3704 tok)
+- `msg1.txt` (~333 tok)
+- `msg2.txt` (~164 tok)
+- `msg3.txt` (~165 tok)
+- `n_section.md` — N. Phase 1b is LIVE; stay-on-Spark plan; the three open questions explained; code-change audit (2026 (~3244 tok)
+- `patch_m.mjs` — Declares S (~341 tok)
+- `patch_n.mjs` — Declares S (~223 tok)
+
+## C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/52ca2676-e8cb-4087-913c-9a05e90dd7f9/scratchpad/
+
+- `ac1.mjs` — A: patch, one (~852 tok)
+- `apply_rules.mjs` — Declares add (~134 tok)
+- `changelog_patch.mjs` — Declares f (~530 tok)
+- `dev1.mjs` — Declares patch (~615 tok)
+- `doc10.mjs` — Declares edit (~511 tok)
+- `fb_local.json` (~74 tok)
+- `fix1.mjs` — Declares S (~319 tok)
+- `fix2.mjs` — R: patch (~574 tok)
+- `fix3.mjs` — R: patch (~335 tok)
+- `fix4.mjs` — A: patch (~1016 tok)
+- `fix5.mjs` — A: patch (~439 tok)
+- `fix6.mjs` — Declares f (~402 tok)
+- `fix7.mjs` — A: patch, itemRow, itemRow (~939 tok)
+- `fix9.mjs` — A: patch (~371 tok)
+- `hook2.mjs` — Declares rep (~4511 tok)
+- `newrules.txt` — ---- Phase 1b: Team & access, Activity history, Recovery points ------ (~2019 tok)
+- `plan_append.md` — 8. As built (2026-11-16) (~2230 tok)
+- `plan_patch.mjs` — S: r (~493 tok)
+- `sel1.mjs` — f: r (~1972 tok)
+- `sel2.mjs` — A: patch (~943 tok)
+- `serve.mjs` — Tiny static server with SPA fallback for the local build. (~294 tok)
+- `wolf_patch.mjs` — , firestore.rules, plan/phase1b.md, owner_guide_1b.md, CHANGELOG.md | flutter test 757 pass, rules 1 (~1576 tok)
+
+## C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/5a4ffc4d-b046-4659-a7fd-88092d6c8701/scratchpad/
+
+- `make_s1.py` — onlineCaptureOk: ordersUpdateAllowed, ordersUpdateAllowed, ordersUpdateAllowed (~1833 tok)
+- `margin.ps1` (~350 tok)
+- `margin.py` (~278 tok)
+- `patch_r4.py` — rd, rep (~3049 tok)
+- `patch_r5.py` — rd, rep (~1546 tok)
+- `patch_r6.py` — rd, rep (~3126 tok)
+- `patch_r7.py` — rd, wr, rep (~3942 tok)
+- `patch_r8.py` — rd, rep (~3595 tok)
+- `patch_r9.py` — rd, wr, rep (~2076 tok)
+
+## C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/61bf5833-ffdc-4a90-8345-5ab0c2c8309a/scratchpad/
+
+- `part10.md` — Part 10 — Detailed specs for four chosen improvements (~2726 tok)
+
+## C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/859a19f0-b802-49e6-85b4-6ecf4988bd57/scratchpad/
+
+- `patch_plan3.js` — Declares fs (~2500 tok)
+- `patch.js` — fs: patch, vFind, payCard, findPays, vFind (~2263 tok)
+
+## C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/859a19f0-b802-49e6-85b4-6ecf4988bd57/scratchpad/src/
+
+- `base.css` — Styles: 35 rules, 15 vars (~1144 tok)
+- `counter.js` — USERS: say, reqCard, vCounter + 3 more (~13238 tok)
+- `counter.tpl.html` — Phase 25 preview: Billing counter (POS) (~1151 tok)
+- `engine.js` — KEY: def, rd, wr + 7 more (~9198 tok)
+- `menu.js` — T: snap, saved, save + 8 more (~14986 tok)
+- `menu.tpl.html` — Phase 25 preview: Menu app (customer + owner admin) (~1844 tok)
+- `ui.js` — esc: toast, renderSide, logHtml + 5 more (~1251 tok)
 
 ## cafe_countryside_menu/
 
@@ -85,6 +192,14 @@
 
 - `main.dart` — Class: CafeApp (~1629 tok)
 
+## cafe_countryside_menu/lib/ (Phase 1b)
+
+
+## cafe_countryside_menu/lib/core/activity/
+
+- `activity_core.dart` — Phase 1b (plan/phase1b.md): pure, Flutter-free and Firebase-free pieces of the (~1614 tok)
+- `activity_log.dart` — Class: ActivityLog (~762 tok)
+
 ## cafe_countryside_menu/lib/core/constants/
 
 
@@ -104,8 +219,13 @@
 ## cafe_countryside_menu/lib/features/admin/
 
 
+## cafe_countryside_menu/lib/features/admin/activity/
+
+- `activity_page.dart` — Stateful widget: _Row (~3020 tok)
+
 ## cafe_countryside_menu/lib/features/admin/auth/
 
+- `access_denied_page.dart` — / Why the guard shows this page (plan 1b section 2.3). (~1494 tok)
 
 ## cafe_countryside_menu/lib/features/admin/bug_logs/
 
@@ -134,6 +254,11 @@
 ## cafe_countryside_menu/lib/features/admin/promotions/
 
 
+## cafe_countryside_menu/lib/features/admin/recovery/
+
+- `recovery_page.dart` — Flutter widget (~3044 tok)
+- `recovery_preview_page.dart` — Stateful widget: _ChangesTab (~3125 tok)
+
 ## cafe_countryside_menu/lib/features/admin/sections/
 
 
@@ -142,6 +267,12 @@
 
 ## cafe_countryside_menu/lib/features/admin/settings/
 
+
+## cafe_countryside_menu/lib/features/admin/team/
+
+- `owner_tools_cards.dart` — Class: OwnerToolsCards (~762 tok)
+- `team_page.dart` — Stateless widget: _RequestTile (~4081 tok)
+- `team_providers.dart` — Phase 1b providers (plan/phase1b.md). Plain Riverpod providers (no code (~705 tok)
 
 ## cafe_countryside_menu/lib/features/menu/data/
 
@@ -176,15 +307,21 @@
 
 ## cafe_countryside_menu/lib/features/order/providers/
 
+- `order_request_provider.dart` — Declares _useLocalEmulator (~664 tok)
 
 ## cafe_countryside_menu/lib/features/shared/models/
 
+- `recovery_core.dart` — Phase 1b part R (plan/phase1b.md): menu recovery points. Pure logic, no (~1317 tok)
+- `team_models.dart` — Phase 1b models (plan/phase1b.md). Defensive on every field: one malformed (~1563 tok)
 
 ## cafe_countryside_menu/lib/features/shared/permissions/
 
 
 ## cafe_countryside_menu/lib/features/shared/repositories/
 
+- `activity_repository.dart` — Class: ActivityPage (~931 tok)
+- `recovery_repository.dart` — / The draft exactly as it was published (what a Publish writes to (~1464 tok)
+- `team_repository.dart` — / What happened to a role / active change. (~2003 tok)
 
 ## cafe_countryside_menu/lib/features/shared/services/
 
@@ -198,6 +335,13 @@
 ## cafe_countryside_menu/test/
 
 - `order_request_create_retry_test.dart` — Safe retry + diagnostics for OrderRequestRepository.createRequest. (~2158 tok)
+- `phase1b_core_test.dart` — Phase 1b (plan/phase1b.md): pure logic. Activity core, India time, models, (~5158 tok)
+- `phase1b_hooks_test.dart` — Phase 1b: every instrumented admin action leaves ONE honest history row, only (~3050 tok)
+- `phase1b_preview_test.dart` — Phase 1b part R: the recovery-point PREVIEW (what is in it, what would change). (~3016 tok)
+- `phase1b_review_test.dart` — Phase 1b: bugs and edge cases found in the end-to-end review. (~738 tok)
+- `phase1b_screens_test.dart` — Phase 1b screens against fake repositories (no Firebase): AdminGuard reasons (~10380 tok)
+- `phase1b_selective_test.dart` — Phase 1b part R: restore only SOME of the changes of a recovery point. (~2378 tok)
+- `skip_app_check_test.dart` — SKIP_APP_CHECK (local testing against dev only): no token, no header; a normal (~806 tok)
 
 ## cafe_countryside_menu/test/emulator/
 
@@ -208,6 +352,7 @@
 
 ## cafe_countryside_menu/tool/
 
+- `seed_local_team.mjs` — Seeds the LOCAL emulators (Auth + Firestore) with everything needed to try (~3786 tok)
 
 ## cafe_countryside_menu/tool/emulator_tests/
 
@@ -215,6 +360,7 @@
 
 ## cafe_countryside_menu/tool/rules_tests/
 
+- `team_rules_test.mjs` — One write: create (precondition exists:false) with REQUEST_TIME fields. (~5940 tok)
 
 ## cafe_countryside_menu/web/
 
@@ -223,9 +369,20 @@
 
 - `prod-report-20261030-1830.md` — Bug logs — PROD, everything stored (23–30 Oct 2026, fetched 18:24 IST) (~897 tok)
 - `prod-report-20261102-2230.md` — Bug logs — PROD, last 3 days (fetched 2 Nov 2026 22:15 IST) (~843 tok)
+- `prod-report-20261116-1630.md` — Bug logs — PROD, last 4 days (12 → 16 Nov; fetched 16 Nov 2026 16:25 IST) (~1429 tok)
 
 ## plan/
 
+- `dev_link_local.md` — Local menu app <-> real DEV billing (why-not-cafe-dev) (~908 tok)
+- `owner_guide_1b.md` — Owner guide — Phase 1b: Team & access, Activity history, Menu recovery (~1283 tok)
+- `phase1b.md` — Phase 1b — Team & access (Google login requests, link by role) + Activity history (~7660 tok)
+- `phase1c.md` — Phase 1c — Review of Phase 1b, fixes, and ideas to earn more (owner, staff, customer) (~17162 tok)
+- `phase2.md` — Phase 2 — Item customisation (options, add-ons, variants) and a better ordering flow (~4239 tok)
+- `phase2.md` — Phase 2 plan: item options/add-ons/variants, POS contract, rollout order, other improvements (~3900 tok)
+
+## plan/ (1c)
+
+- `phase1c.md` — Phase 1c: review of 1b (count-scan cost, recovery list size, activity rules gap), sold-out auto-reset, revenue ideas (~3500 tok)
 
 ## scripts/
 

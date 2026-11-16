@@ -2023,6 +2023,342 @@
       "related_bugs": [],
       "occurrences": 1,
       "last_seen": "2026-11-09T12:16:34.466Z"
+    },
+    {
+      "id": "bug-126",
+      "timestamp": "2026-11-09T14:49:31.802Z",
+      "error_message": "Incorrect value in code",
+      "file": "../billing-cafe/phase_plan/phase25/11_inc_B_settings_killswitch.md",
+      "root_cause": "Had ', paidWaitMinutes=20, maxOrderRupees=500}`",
+      "fix": "Changed to ', paidWaitMinutes=20, maxOrderRupees=500, allowed",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "md"
+      ],
+      "related_bugs": [],
+      "occurrences": 2,
+      "last_seen": "2026-11-09T14:49:33.074Z"
+    },
+    {
+      "id": "bug-127",
+      "timestamp": "2026-11-10T11:12:25.457Z",
+      "error_message": "Incorrect value in code",
+      "file": "../billing-cafe/phase_plan/phase25/04_refund_and_status_guide.md",
+      "root_cause": "Had `paymentId + refundNo`",
+      "fix": "Changed to `sha256(paymentId | source | sorted item ids | pro",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "md"
+      ],
+      "related_bugs": [],
+      "occurrences": 2,
+      "last_seen": "2026-11-10T11:12:26.924Z"
+    },
+    {
+      "id": "bug-128",
+      "timestamp": "2026-11-10T11:12:28.283Z",
+      "error_message": "Incorrect value in code",
+      "file": "../billing-cafe/phase_plan/phase25/06_owner_checklist.md",
+      "root_cause": "Had `firebase deploy --only hosting`",
+      "fix": "Changed to `firebase deploy --only hosting:prod`",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "md"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-11-10T11:12:28.283Z"
+    },
+    {
+      "id": "bug-129",
+      "timestamp": "2026-11-10T12:20:05.981Z",
+      "error_message": "Incorrect value in code",
+      "file": "../billing-cafe/phase_plan/phase25/01_design.md",
+      "root_cause": "Had `adminRetryRefund`",
+      "fix": "Changed to `staffFindPayment`",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "md"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-11-10T12:20:05.981Z"
+    },
+    {
+      "id": "bug-130",
+      "timestamp": "2026-11-10T12:20:14.778Z",
+      "error_message": "Incorrect value in code",
+      "file": "../billing-cafe/phase_plan/phase25/10_inc_A_server_skeleton.md",
+      "root_cause": "Had `respond.ts`",
+      "fix": "Changed to `requireStaff(req)`",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "md"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-11-10T12:20:14.778Z"
+    },
+    {
+      "id": "bug-131",
+      "timestamp": "2026-11-10T12:20:18.745Z",
+      "error_message": "Incorrect value in code",
+      "file": "../billing-cafe/phase_plan/phase25/15_inc_F_refunds.md",
+      "root_cause": "Had `payments_screen.dart`",
+      "fix": "Changed to `staffFindPayment`",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "md"
+      ],
+      "related_bugs": [],
+      "occurrences": 2,
+      "last_seen": "2026-11-10T12:20:20.251Z"
+    },
+    {
+      "id": "bug-132",
+      "timestamp": "2026-11-10T12:20:22.695Z",
+      "error_message": "Significant refactor of ",
+      "file": "../billing-cafe/phase_plan/phase25/21_runbooks.md",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 3→7 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "md"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-11-10T12:20:22.695Z"
+    },
+    {
+      "id": "bug-133",
+      "timestamp": "2026-11-16T06:10:29.068Z",
+      "error_message": "Incorrect value in code",
+      "file": "plan/phase1b.md",
+      "root_cause": "Had `retainDays`",
+      "fix": "Changed to `device`",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "md"
+      ],
+      "related_bugs": [],
+      "occurrences": 2,
+      "last_seen": "2026-11-16T06:10:32.742Z"
+    },
+    {
+      "id": "bug-134",
+      "timestamp": "2026-11-16T07:11:07.986Z",
+      "error_message": "6 existing Publish tests failed after adding the recovery provider (No Firebase App [DEFAULT])",
+      "file": "lib/features/shared/repositories/recovery_repository.dart, team_repository.dart, activity_repository.dart",
+      "root_cause": "The providers built the repositories with FirebaseFirestore.instance eagerly; DraftNotifier.publishMenu reads recoveryRepositoryProvider, and unit tests have no Firebase.",
+      "fix": "Repositories take an optional injected Firestore and resolve FirebaseFirestore.instance lazily; ActivityLog no-ops when Firebase.apps is empty.",
+      "tags": [
+        "phase1b",
+        "tests",
+        "firebase",
+        "lazy-init"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-11-16T07:11:07.986Z"
+    },
+    {
+      "id": "bug-135",
+      "timestamp": "2026-11-16T07:11:07.986Z",
+      "error_message": "Recovery page: Restore said \"draft not ready\" (found by widget test)",
+      "file": "lib/features/admin/recovery/recovery_page.dart",
+      "root_cause": "draftStreamProvider and pendingChangesProvider are autoDispose; the page only ref.read them inside the Restore handler, so nobody was listening and the value was null.",
+      "fix": "The page ref.watch-es both while open (owner only).",
+      "tags": [
+        "phase1b",
+        "riverpod",
+        "autodispose"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-11-16T07:11:07.986Z"
+    },
+    {
+      "id": "bug-136",
+      "timestamp": "2026-11-16T07:11:07.986Z",
+      "error_message": "Activity / Recovery pages fired owner-only reads for a manager opening the URL",
+      "file": "lib/features/admin/activity/activity_page.dart, recovery_page.dart",
+      "root_cause": "Data was loaded in initState, before the signed-in role was known.",
+      "fix": "Load once, after the role is known and allowed (post-frame from build).",
+      "tags": [
+        "phase1b",
+        "permissions",
+        "reads"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-11-16T07:11:07.986Z"
+    },
+    {
+      "id": "bug-137",
+      "timestamp": "2026-11-16T07:11:07.986Z",
+      "error_message": "Test double override: changing DraftRepository.publishMenu return type would break FakeDraftRepository (implements)",
+      "file": "lib/features/shared/repositories/draft_repository.dart (reverted)",
+      "root_cause": "test/support/fake_draft_repository.dart implements DraftRepository, so any new/changed public member breaks every test using it.",
+      "fix": "Reverted the change; RecoveryRepository reads menu/lastPublishedDraft after the Publish instead.",
+      "tags": [
+        "phase1b",
+        "tests",
+        "api-compat"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-11-16T07:11:07.986Z"
+    },
+    {
+      "id": "bug-138",
+      "timestamp": "2026-11-16T07:11:07.986Z",
+      "error_message": "Name clash ActivityPage (widget vs repository result)",
+      "file": "lib/features/shared/repositories/activity_repository.dart",
+      "root_cause": "Two classes with the same name imported into one test file.",
+      "fix": "Result class renamed ActivityBatch.",
+      "tags": [
+        "phase1b",
+        "naming"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-11-16T07:11:07.986Z"
+    },
+    {
+      "id": "bug-139",
+      "timestamp": "2026-11-16T11:01:28.112Z",
+      "error_message": "Wrong reference: lines should be stopped",
+      "file": "../billing-cafe/phase_plan/phase25_pre_order_link/01_design.md",
+      "root_cause": "Used \"lines\" instead of \"stopped\"",
+      "fix": "Changed lines → stopped",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "md"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-11-16T11:01:28.112Z"
+    },
+    {
+      "id": "bug-140",
+      "timestamp": "2026-11-16T11:01:53.697Z",
+      "error_message": "Incorrect value in code",
+      "file": "../billing-cafe/phase_plan/phase25_pre_order_link/01_design.md",
+      "root_cause": "Had 'balanceDuePaise'",
+      "fix": "Changed to 'discountPaise'",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "md"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-11-16T11:01:53.697Z"
+    },
+    {
+      "id": "bug-141",
+      "timestamp": "2026-11-16T11:02:32.840Z",
+      "error_message": "Wrong reference: total should be discountPaise",
+      "file": "../billing-cafe/phase_plan/phase25_pre_order_link/05_inc_B_publish_and_staff_ui.md",
+      "root_cause": "Used \"total\" instead of \"discountPaise\"",
+      "fix": "Changed total → discountPaise",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "md"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-11-16T11:02:32.841Z"
+    },
+    {
+      "id": "bug-142",
+      "timestamp": "2026-11-16T11:02:39.580Z",
+      "error_message": "Incorrect value in code",
+      "file": "../billing-cafe/phase_plan/phase25_pre_order_link/06_inc_C_customer_page_view.md",
+      "root_cause": "Had \"Rs 120 to pay at the counter\"",
+      "fix": "Changed to `discountPaise > 0`",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "md"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-11-16T11:02:39.580Z"
+    },
+    {
+      "id": "bug-143",
+      "timestamp": "2026-11-16T11:03:00.922Z",
+      "error_message": "Incorrect value in code",
+      "file": "../billing-cafe/phase_plan/phase25_pre_order_link/05_inc_B_publish_and_staff_ui.md",
+      "root_cause": "Had `create_writes_link_atomically`",
+      "fix": "Changed to `link_off_when_settings_missing`",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "md"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-11-16T11:03:00.922Z"
+    },
+    {
+      "id": "bug-144",
+      "timestamp": "2026-11-16T11:11:59.002Z",
+      "error_message": "Incorrect value in code",
+      "file": "../billing-cafe/phase_plan/phase25_pre_order_link/01_design.md",
+      "root_cause": "Had `. Firestore refuses a second create of the same i",
+      "fix": "Changed to ` (up to 20). Firestore refuses a second create of",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "md"
+      ],
+      "related_bugs": [],
+      "occurrences": 3,
+      "last_seen": "2026-11-16T11:12:06.306Z"
+    },
+    {
+      "id": "bug-145",
+      "timestamp": "2026-11-16T11:12:35.514Z",
+      "error_message": "Incorrect value in code",
+      "file": "../billing-cafe/phase_plan/phase25_pre_order_link/06_inc_C_customer_page_view.md",
+      "root_cause": "Had `textEn/textHi`",
+      "fix": "Changed to 's existing `",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "md"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-11-16T11:12:35.514Z"
+    },
+    {
+      "id": "bug-146",
+      "timestamp": "2026-11-16T13:25:26.809Z",
+      "error_message": "Significant refactor of ",
+      "file": "plan/phase1c.md",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 3→3 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "md"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-11-16T13:25:26.809Z"
     }
   ]
 }
