@@ -11,8 +11,11 @@ import 'package:http/http.dart' as http;
 import '../../../core/services/pos_app_check_service.dart';
 import '../../../core/logging/client_log.dart';
 
-/// Thrown when no App Check token could be obtained — a real, expected
-/// failure mode (the device's browser/network genuinely blocking
+/// Thrown when no App Check token could be obtained AND the build says App
+/// Check is enforced (`APP_CHECK_ENFORCED`, see
+/// [OrderRequestRepository.appCheckRequired]); in the default build (not
+/// enforced, Spark plan) a missing token no longer stops an order — a real,
+/// expected failure mode (the device's browser/network genuinely blocking
 /// reCAPTCHA, e.g. an ad-blocker or restrictive wifi — see
 /// phase_plan/phase11_2.md's "Honest trade-off" note), not a crash.
 /// phase_plan/phase11_6.md's checkout form shows a specific, non-retry
@@ -61,6 +64,25 @@ class OrderRequestRepository {
   /// enforce App Check. Never true in a real build.
   final bool skipAppCheck;
 
+  /// Spark-plan rule (owner decision 2026-11-17, plan/phase1c.md N.5): App Check
+  /// is NOT enforced by the server (console: UNENFORCED, and the rules never
+  /// look at it), so a missing token must never stop an order. With the default
+  /// `false`, when no token can be had (reCAPTCHA's free monthly allowance used
+  /// up, a blocked script, a slow phone) the request is sent without the header
+  /// and a warning goes to Bug Logs. Set `--dart-define=APP_CHECK_ENFORCED=true`
+  /// ONLY if enforcement is ever switched on: then a missing token stops the
+  /// order again ([AppCheckTokenException], the old fail-closed behaviour).
+  final bool appCheckRequired;
+
+  /// When App Check is NOT enforced the token is a nice-to-have, so waiting for it
+  /// must not eat into the customer's 3-minute order code: the order goes out after
+  /// at most [tokenWait] (public reads: [readTokenWait]), with or without a token.
+  /// Ignored when [appCheckRequired] (then the old, longer waits in
+  /// PosAppCheckService apply). Found in a real-browser run with the token
+  /// service answering 429: every attempt added seconds before the order was sent.
+  final Duration tokenWait;
+  final Duration readTokenWait;
+
   /// Tests inject a fake client; real builds leave it null (plain `http`).
   final http.Client? client;
 
@@ -73,6 +95,9 @@ class OrderRequestRepository {
     required this.businessId,
     this.useLocalEmulator = false,
     this.skipAppCheck = false,
+    this.appCheckRequired = false,
+    this.tokenWait = const Duration(seconds: 3),
+    this.readTokenWait = const Duration(seconds: 1),
     this.client,
     this.retryDelay = const Duration(milliseconds: 1500),
   });
@@ -109,17 +134,22 @@ class OrderRequestRepository {
   /// The App Check header, or nothing when there is no token (local testing).
   static Map<String, String> _appCheckHeader(String token) => token.isEmpty ? const {} : {'X-Firebase-AppCheck': token};
 
-  Future<String> _requireToken() async {
+  /// The token (empty = none, see [appCheckRequired]). [wait] caps how long a
+  /// not-enforced build waits for it.
+  Future<String> _requireToken({Duration? wait}) async {
     if (useLocalEmulator) return 'local-emulator-test-token';
     if (skipAppCheck) return ''; // no header is sent for an empty token
-    final token = await PosAppCheckService.getToken();
-    if (token == null) {
+    final pending = PosAppCheckService.getToken();
+    final token = appCheckRequired ? await pending : await pending.timeout(wait ?? tokenWait, onTimeout: () => null);
+    if (token != null) return token;
+    if (appCheckRequired) {
       throw const AppCheckTokenException(
         "Self-ordering isn't available on this device right now — "
         'please tell the cashier your order directly at the counter.',
       );
     }
-    return token;
+    // Not enforced: carry on without the header (see [appCheckRequired]).
+    return '';
   }
 
   /// Creates a new `customerOrderRequests` document. [data] is a plain
@@ -143,6 +173,12 @@ class OrderRequestRepository {
   /// Every failure is logged once, with the whole story (see [describeRestFailure]).
   Future<String> createRequest(Map<String, dynamic> data) async {
     final token = await _requireToken();
+    if (token.isEmpty && !skipAppCheck && !useLocalEmulator) {
+      // One WARN per order so Bug Logs show how often this happens (the reason
+      // itself is logged by PosAppCheckService.getToken as PosAppCheck.getToken).
+      logClientWarn('Checkout.appCheck', 'order sent without an App Check token',
+          message: 'No App Check token: the order was sent without one (not enforced). ${PosAppCheckService.diagnostics}');
+    }
     final id = newRequestId();
     final story = <String>[]; // what happened on each attempt, for the Bug Log
     var body = data;
@@ -226,8 +262,12 @@ class OrderRequestRepository {
   /// True when our own order id can be read back. Never throws, never logs.
   Future<bool> _existsQuietly(String id) async {
     try {
-      final token = useLocalEmulator ? 'local-emulator-test-token' : (skipAppCheck ? '' : await PosAppCheckService.getToken());
-      if (token == null) return false;
+      final String token;
+      try {
+        token = await _requireToken(wait: readTokenWait);
+      } on AppCheckTokenException {
+        return false; // enforced build and no token: cannot ask
+      }
       final r = await _get(_documentUri(id), _appCheckHeader(token));
       return r.statusCode == 200;
     } catch (_) {
@@ -264,7 +304,7 @@ class OrderRequestRepository {
   /// timeout, a non-200 or a malformed body. Never throws.
   Future<bool?> fetchCafeOpen({Duration timeout = const Duration(seconds: 6)}) async {
     try {
-      final token = await _requireToken();
+      final token = await _requireToken(wait: readTokenWait);
       final response = await _get(_cafeStatusUri, _appCheckHeader(token)).timeout(timeout);
       _rememberServerOffset(response);
       if (response.statusCode != 200) {
@@ -294,7 +334,7 @@ class OrderRequestRepository {
   /// from a real error to the caller's retry logic; a genuine network/
   /// App-Check failure still throws, same as [createRequest].
   Future<Map<String, dynamic>?> getRequest(String requestId) async {
-    final token = await _requireToken();
+    final token = await _requireToken(wait: readTokenWait);
 
     final http.Response response;
     try {

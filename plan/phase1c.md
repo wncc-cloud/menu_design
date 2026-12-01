@@ -1,6 +1,6 @@
 # Phase 1c — Review of Phase 1b, fixes, and ideas to earn more (owner, staff, customer)
 
-Status: **PLANNING ONLY. No code was changed for this document.** Written 2026-11-16. **READ SECTION N FIRST: Phase 1b is already LIVE in production (deployed 2026-11-16 16:40 India), the owner chose to STAY ON THE FREE SPARK PLAN, and this file has audited that no application code was changed by this review.** **Latest: section M (gaps filled: tests run, real-browser check done, POS read, reCAPTCHA and hosting rules confirmed from Google documentation, new risks).** Updated 2026-11-16 (evening): owner decisions recorded in section **J**, earn-more ideas **PARKED** (section H), second review in section **I**, deep review of Firebase reads/writes and web speed in section **K**, checks done by screenshot and read-only CLI + safety matrix + gap register in section **L** (start there for the final plan). (Only change made outside this file: two ignore lines in `.gitignore`.)
+Status: **PLANNING ONLY. No code was changed for this document.** Written 2026-11-16. **READ SECTIONS N AND O FIRST (O = answers of 2026-11-17: commits made, order safeguard built and checked in a browser): Phase 1b is already LIVE in production (deployed 2026-11-16 16:40 India), the owner chose to STAY ON THE FREE SPARK PLAN, and this file has audited that no application code was changed by this review.** **Latest: section M (gaps filled: tests run, real-browser check done, POS read, reCAPTCHA and hosting rules confirmed from Google documentation, new risks).** Updated 2026-11-16 (evening): owner decisions recorded in section **J**, earn-more ideas **PARKED** (section H), second review in section **I**, deep review of Firebase reads/writes and web speed in section **K**, checks done by screenshot and read-only CLI + safety matrix + gap register in section **L** (start there for the final plan). (Only change made outside this file: two ignore lines in `.gitignore`.)
 
 **Read first:** section J (what was decided and in which order), then section I (what the second review found: it corrects a few statements made earlier in this file).
 
@@ -755,3 +755,160 @@ Read-only evidence (not from the plan documents, which are out of date):
 | 22 | The orders export and screenshot are no longer in the project folder | **Closed** (moved by the owner) |
 
 **Nothing is built, committed or deployed by me.** The next code step needs the owner's explicit start.
+
+
+---
+
+## O. Owner answers of 2026-11-17 and what was done (read with section N)
+
+### O.1 Decisions received
+| Question | Answer | Effect |
+|---|---|---|
+| Commit the uncommitted work in three groups? | **Yes** | Done (O.2). Nothing pushed. |
+| Order safeguard (orders go through even without a reCAPTCHA token)? | **Yes, to stay on the free Spark plan** | Built, tested, checked in a real browser (O.3 to O.6). **Not deployed, not committed yet.** |
+| Online payment (Phase 25) on hold? | **Yes, for now** | Phase 25 stays on hold; no Blaze plan; App Check is never switched to "Enforce". |
+| Send the Downloads chart / start the history rules? | "tell me how to do" | Instructions in O.4. The history rules are **not started**; they need one word from the owner. |
+
+### O.2 Commits made (local only, not pushed, branch `auto-billing`)
+| Commit | Content |
+|---|---|
+| `fef327a` | **Phase 1b** code, rules (including the e2e copy), tests, seed script. This is the working tree that is live in production. |
+| `0a5bea0` | Orders: local-testing switch `SKIP_APP_CHECK` (dev only) + `plan/dev_link_local.md` |
+| `9611a1e` | Docs: phase1b, owner guide, phase1c, phase2, CHANGELOG, `.gitignore`, `builds.log`, OpenWolf notes |
+Before committing I checked: the only lines removed from the rules are the old `admins` block, and the code files contain no secrets. Left uncommitted on purpose: `.wolf/hooks/_session.json` and `.wolf/token-ledger.json` (machine-generated, never committed before).
+**Still uncommitted (waiting for the owner's word, to be one separate commit):** the order safeguard (O.3): 3 changed files + 1 new test file, plus this document and OpenWolf notes.
+
+### O.3 Order safeguard (SP-1): what was changed (local only, NOT deployed)
+**Behaviour:** when no App Check token can be had (reCAPTCHA free allowance used up, script blocked, slow phone), Place Order **sends the order without the token** and writes one warning to Bug Logs. The server did not check the token before and does not now (App Check is "Unenforced" and the rules never read it), so nothing about the order changes for the café. When a token is available it is sent exactly as before.
+| File | Change |
+|---|---|
+| `lib/features/order/data/order_request_repository.dart` | New option `appCheckRequired` (default **false**). `_requireToken()` returns an empty token instead of throwing, so the header is simply left out. New **bounded waits** `tokenWait` (3 s, for creating the order) and `readTokenWait` (1 s, for the public café-status read and the status poll), used only when not enforced. `createRequest` logs `Checkout.appCheck` once when it sends without a token. The "did my first try land?" read-back no longer gives up for lack of a token. The old fail-closed behaviour stays available behind the option. |
+| `lib/features/order/providers/order_request_provider.dart` | Reads `--dart-define=APP_CHECK_ENFORCED` (default false). **Only set it to true if enforcement is ever switched on in the Firebase console** (it then restores "no token, no order"). |
+| `lib/core/services/pos_app_check_service.dart` | Comment only: the stale "awaited in main()" text now says `unawaited`, with a warning not to add the `await` back. |
+| `test/app_check_fail_open_test.dart` (new, 9 tests) | No token + not enforced: order created without the header; café status still read; status poll still works; a later server refusal (403) gives a clean, retry-able error; enforced build: nothing is sent and the old exception returns, and the status poll and café status respect it; a stuck token does not delay the order beyond the short wait (order, café status, poll); a real token is still sent. |
+**Not touched:** the checkout screen, the cart, the POS contract, the rules, the café-status logic, the customer menu.
+**Why it is safe:** (1) a visitor with a working token behaves exactly as before; (2) the only new behaviour happens when a token was already unobtainable, where the order used to be refused on the phone; (3) if the server ever refuses, the existing error path shows the retry message; (4) one build flag restores the old rule.
+
+### O.4 How to send the Downloads chart (about one minute, no code)
+1. Open the Firebase console: project **cafe-countryside-menu** > **Hosting** > the **Usage** tab (the page in your earlier screenshot).
+2. In the left box you will see **Storage** (selected, blue) and under it **Downloads, 4.56 GB total**. **Click the "Downloads" box.** The big chart on the right changes from Storage to **daily downloads**.
+3. Make sure the date range at the top right still says **Last 30 days**.
+4. Take the same full-page screenshot as before and tell me the file path. Keep the file out of the git folder, or tell me and I will ignore that name too. The console updates every 24 hours, so a very new chart can look empty.
+5. What I will read from it: the tallest bar (busiest day), the average bar, and whether traffic is rising.
+**How to start the history rules:** nothing to prepare. Reply **"start A3"**. I then write the rules change (known areas only; 90-day rows only for an owner's access event), add the refusal tests and the matching copy in `firestore.e2e.rules`, run all rules and app tests, show you the result, and **deploy only after your separate yes** (rules first, instant to undo).
+
+### O.5 Test results for the safeguard (this machine)
+| Check | Result |
+|---|---|
+| Full `flutter test` | **810 passed, 0 failed** (801 before, plus 9 new) |
+| `dart analyze lib test` | the same **2 baseline infos**, nothing new |
+| Mutation check 1: guard deliberately broken (always throw) | the new tests **failed (4)**; restored, they pass |
+| Mutation check 2: bounded wait deliberately removed | the stuck-token tests **failed (2)**; restored, they pass |
+| Leftover mutations in the code | none (searched) |
+
+### O.6 Real-browser check of the safeguard (done, local emulator for the menu, real DEV project for orders)
+Setup: the menu and admin ran on the local emulator; **orders went to the real dev project `why-not-cafe-dev`** (as `plan/dev_link_local.md` describes). Four fake test orders named "Test Claude (ignore)" were written there; each expires by itself after 3 minutes and was never claimed. **Nothing touched production.** "No token" was produced by making Google's App Check endpoint answer **429 Resource Exhausted** (what happens when the free allowance is used up).
+| Run | Build | Condition | Result |
+|---|---|---|---|
+| A | first | token available | Order accepted (200); request **has** the `X-Firebase-AppCheck` header: normal path unchanged |
+| B | first | simulated 429 | Order **accepted without the header**, Bug Log `Checkout.appCheck` written. **Problem found:** it took about 20 to 35 seconds before the order went out, eating into the customer's 3-minute code life (each token attempt waited in turn) |
+| C | final (bounded waits) | simulated 429 | Order accepted **about 1.9 seconds** after pressing Place Order; **no** token header; status 200; one `Checkout.appCheck` warning; the real App Check SDK throttle messages (`app-check/throttled`) appear in Bug Logs as expected |
+| D | final | token available | Order accepted; header **present** |
+**Not verified:** real iPhone/Safari behaviour, Google actually returning 429 in production (simulated), anything on the production menu or the production POS project. After a deploy, watch Bug Logs for `Checkout.appCheck` warnings.
+
+### O.7 Remaining steps for the safeguard
+1. **Owner:** say "commit" (one separate commit) and/or "deploy".
+2. **Deploy** (hosting only, no rules change): `scripts/build-prod.ps1`, then `firebase deploy --only hosting`, each time with the owner's explicit yes. The build id is recorded in `deploy_backups/builds.log`.
+3. After the deploy: look at Bug Logs for `Checkout.appCheck` (each one is an order that went through without a token, which is the point) and at the reCAPTCHA numbers once a month.
+
+### O.8 Updated order of work (Spark-only, owner answers applied)
+1. **Done:** the three commits; the order safeguard written, tested and checked in a browser.
+2. **Owner:** send the Downloads chart; say **"start A3"** (then A1, A2); say when to commit and deploy the safeguard.
+3. **A3** history rules, then **A1** Activity count (before about 22 Nov), then **A2** recovery labels (backward compatible with the points already in production).
+4. Small web build: S3 (pre-connect), S4 (pica pinned, admin only), S7 (size line), B4 (two-line description), B1 first part. The safeguard can ride along in the same hosting build or go alone.
+5. Later: B3, S5, S1 when Hosting reaches amber; refresh `phase1b.md`, `CHANGELOG.md`, `owner_guide_1b.md` ("not deployed" is wrong, tests are 810 now).
+6. Phase 25 stays on hold.
+
+### O.9 Gap register changes
+| # | Gap | State |
+|---|---|---|
+| 17 | Live build with no matching commit | **Closed** (`fef327a`, `0a5bea0`, `9611a1e`; not pushed) |
+| 19 | Phase 25 vs Spark | **Closed by decision:** on hold |
+| 23 | SP-1 needs a real-browser no-token order and a deploy | **Browser check closed** (O.6); **deploy open** (owner's word) |
+| 24 | Not pushed to a remote | **Open, owner's call** (a remote copy would protect the live code) |
+| 25 | The safeguard itself is uncommitted | **Open** (one word from the owner) |
+| 26 | `build/web_e2e_check` (my throw-away test build, git-ignored) | **Open**, delete when you say |
+
+
+### O.10 Console numbers received (Usage and billing screenshot, 2026-11-16 23:45 India) — closes gap 1
+The "Downloads" I asked for is **not a button**, it is the metric box under "Storage" (its chart did not switch in your browser). It is not needed any more: the **Usage and billing > Overview** page you sent already shows the monthly meter, which is the number that matters.
+| Item (project `cafe-countryside-menu`, November 2026, 16 days in) | Value | Limit | Used |
+|---|---|---|---|
+| **Hosting downloads** | **2.6 GB** | **10 GB / month** (the console itself states a monthly limit, which confirms the correction in M.2) | **25.5%** |
+| Hosting storage | 433.7 MB | 10 GB total | 4.2% |
+| Firestore **reads today** | 1.2 K | 50 K / day | 2.4% |
+| Firestore **writes today** | 225 | 20 K / day | 1.1% |
+| Firestore deletes today | 0 | 20 K / day | 0% |
+| Plan / cost | Spark, **No-cost** | | |
+Note on the page: "If your project exceeds a limit, services may be disabled for that product."
+**What this means**
+- **Hosting pace:** 2.6 GB in 16 days is about **162 MB a day**, a projected **about 4.9 GB for November (about 49%)**. At the recent growth (about 1.5 times today's traffic) it would be about 7.4 GB (74%). The limit would only be reached at about 2 times today's traffic. **Status: green.** The earlier "83% of a daily limit" worry (K, L) is withdrawn.
+- Visits and bytes agree: 2.6 GB divided by the 2,511 reCAPTCHA assessments of 1 to 15 November is about **1.04 MB per visit**.
+- **Firestore:** both daily meters are tiny (a few percent). Phase 1b being live has not made a visible dent. Re-check about 25 November, when the first 7-day-old history rows start to exist (A1).
+- **Traffic lights (N.6) with real numbers:** Hosting **green** (25.5% used by 16 Nov; amber if the projected month passes 6 GB); Firestore reads/writes **green**; reCAPTCHA **green** (about 41% of its monthly allowance); Cloudinary still **unknown**.
+- **Routine (free, 2 minutes):** on the 1st of each month open Usage and billing > Overview, and screenshot the three meters (Hosting downloads, Firestore reads, writes). Also check the 15th if a busy event is planned.
+- **A daily chart is optional now.** If wanted: the same Hosting > Usage page, the box named "Downloads" under "Storage"; if it does not switch, skip it.
+**Gap register:** #1 (daily hosting chart) **closed** (monthly meter received, green). The `.gitignore` now also ignores `/gofullpage-*.png` so such screenshots are never committed by accident.
+
+
+### O.11 What is inside the Hosting download, and the emergency exit (measured and read from Google, 2026-11-17)
+**Where Hosting is used (simple):** Firebase Hosting only hands out the **app program** (a few files) to each phone. The menu items come from Firestore, photos from Cloudinary, and the drawing engine (CanvasKit, about 7 MB) from Google's own servers (gstatic): **none of those count as Hosting downloads.** One new visitor costs about **1.04 MB** (measured: 2.6 GB for about 2,500 visits). The main file `main.dart.js` is 4.2 MB raw, 1.23 MB with gzip and **0.94 MB with Brotli**, which browsers already receive (`accept-encoding: br`), so compression is already used. A returning visitor within 1 hour re-uses the saved file; after that the browser only asks "unchanged?" and gets a tiny reply (unless the app was redeployed). In-app browsers (QR scanners, WhatsApp, Instagram) often keep no saved copy, so most visits count as new.
+
+**What the app download is made of** (from a `--dump-info` build, measured library bytes, raw JavaScript):
+| Part | Size | Share |
+|---|---|---|
+| Flutter framework | 1,639 KB | 47% |
+| Flutter engine runtime (`dart:_engine`) | 549 KB | 16% |
+| Firebase, Firestore, Auth, routing, state, http (libraries) | about 400 KB | about 11% |
+| Our **customer** code (menu + order) | 96 KB | 3% |
+| Our **shared** models and repositories | 88 KB | 2.5% |
+| Our **admin** screens | 222 KB | 6% |
+| Libraries used only by admin screens (excel, archive, xml, petitparser, image, compress, picker, source_span) | 177 KB | 5% |
+**About 63% of the download is Flutter itself and cannot be reduced.** The admin code plus its admin-only libraries together are **about 398 KB raw, about 11%** (about 100 KB per visit after Brotli). **This corrects the earlier guess of 25 to 35% in K S1 / L.4:** loading admin code only on admin pages would save about **10% (about 0.5 GB a month at today's traffic)**, not a third.
+
+**Decision update for S1 (smaller download):** because the saving is only about 10% and the change touches routing and every admin page, **S1 is downgraded to "only if the projected month passes about 7 GB"**. The real protection is headroom (projected 4.9 GB of 10 GB), watching the number, and the emergency exit below. Already in place: Brotli, CanvasKit from Google, icon font tree-shaken (17 KB), private source maps.
+
+**Emergency exit if the free Hosting limit is ever reached** (Firebase documentation, read today):
+- On Spark, after a **short grace period the site is disabled until the start of the next month.**
+- **"You can re-enable your sites immediately by upgrading to the Blaze plan."** Example: limit passed on the 13th, upgrade on the 14th: the site works again once the upgrade completes (minutes; not tested here, and the billing account / card must be ready beforehand). The days in between are an outage for every customer.
+- On Blaze the **first 10 GB a month stay free**; each extra GB is **$0.15**. Example: a month that ends at 14 GB costs 4 x $0.15 = **$0.60**. The usage already counted this month is not reset, the month total decides.
+- Prepared checklist idea ("break-glass"): billing account ready, the 5 console clicks written down, a budget alert set the same day. Not done yet; say so if wanted.
+**reCAPTCHA free allowance passed** (Google documentation, read earlier): checks fail with 429 until the 1st of the next month. With the **order safeguard deployed**, customers can still order (at most about 3 extra seconds), the closed-café strip keeps working (public read), nothing else uses reCAPTCHA (menu, admin sign-in), and Bug Logs show `Checkout.appCheck` warnings. **Without the safeguard (today, until it is deployed): orders are refused on the phone.** At the current pace (about 6,800 a month) the allowance is not reached, but the safeguard should be live before it could be.
+
+
+### O.12 First-load speed of the live site, switching technology, and what the order door really has (measured and read 2026-11-17)
+**Measured on the LIVE site** `cafe-countryside-menu.web.app`, one cold visit (empty cache), phone profile: 390 px wide, **Fast 3G (about 1.6 Mbps), CPU 4 times slower**. A deliberately harsh lab profile: real 4G is several times faster, so read the **order and proportions**, not the seconds. (It added one visit to the live counters: 1 reCAPTCHA check, about 1.9 MB.)
+| Seconds after the request | What happens |
+|---|---|
+| 0.8 | the page skeleton (grey placeholder cards) is painted. **This is the "LCP 960 ms" number**, and the field data (CrUX, real users, LCP 1.39 s) measures the same skeleton, **not** the moment the menu can be used |
+| 1.5 to 12.7 | `main.dart.js` (922 KB, from our Hosting) downloads |
+| 1.5 to 17.2 | the drawing engine `canvaskit.wasm` (about 7 MB raw, from Google) downloads **at the same time and shares the bandwidth** |
+| 18 to 21 | the Firebase JavaScript files (app, firestore, auth, app-check) are fetched from Google **one step later** |
+| 26 to 34 | reCAPTCHA (`enterprise.js` + a 351 KB file) and three font files (Noto Sans 195 KB, Noto Color Emoji 201 KB, Symbols 68 KB) arrive |
+| about 18 to 20 | the real menu becomes usable (the splash is gone when the engine and the data are ready) |
+Total transferred during the visit: **1.9 MB, of which only about 0.93 MB is our Hosting**; the rest is Google (engine, Firebase scripts, reCAPTCHA, fonts) and Cloudinary (logo).
+**Findings**
+- The **slow part is not Hosting bytes**: it is the 7 MB engine plus the serial Firebase scripts plus the extras that load after the first frame.
+- **reCAPTCHA is loaded on every visit (about 350 KB and 3 requests) although the server never checks the token.** It competes with fonts and images while the menu is being used.
+- About **460 KB of fonts** are fetched at run time (emoji and Devanagari fallbacks), mostly because section names use emoji.
+- Pre-connect hints are present for Firestore and Cloudinary but **not for `www.gstatic.com`** (where the engine and Firebase scripts come from): confirms S3.
+- The Cache insight flags about **757 KB** of files with short cache lifetimes (the 1-hour default on `main.dart.js`), which we decided not to lengthen (unversioned file name).
+
+**Switching to React or another lightweight technology:** a customer page written in a small framework would be about **100 to 150 KB** instead of 0.93 MB + 7 MB, no engine, Firestore read through one small REST call. Expected result: first usable menu in a few seconds even on a poor connection, and about **90% less Hosting transfer**. The cost: the customer side (menu, search, pop-ups, cart, checkout, order status, saved copy, logging, the order REST client with retries) would be **written again**, the 810 Dart tests do not carry over, the order path is revenue-critical, and the admin would stay in Flutter (separate address or build). **Decision: not now.** Limits are green (Hosting projected 49%). **Revisit when any of these is true:** Hosting projected above about 7 GB a month; customers complain the menu is slow; or **before Phase 2 (the options sheet) is built**, because building Phase 2 in Flutter and rewriting later pays twice.
+**Cheaper speed steps that keep Flutter** (not done): (1) S3 pre-connect to gstatic; (2) stop loading reCAPTCHA for customers (SP-3, below); (3) try Flutter's WebAssembly build (smaller engine, about 3.5 MB instead of 7 MB) with automatic fallback, **only after testing on real iPhones**; (4) deferred admin code (about 10%); (5) fewer emoji in section names (content choice). Each needs its own measurement before and after (the same trace as above).
+
+**What has reCAPTCHA / App Check really been doing until today?** It has been running in **monitoring mode only**: every visit gets a token and the order carries it, Google counts "verified / unverified" requests, but **enforcement is OFF** for Firestore in `why-not-cafe-prod` (verified through the API) and the rules never read the token. So **no request has ever been blocked by it.** The POS rules themselves say the abuse protection was meant to come from App Check ("Read-quota/write-spam abuse is closed at the project level by App Check, not expressible as rule text"): that protection is **not switched on**.
+What actually guards the order door today (POS rules, read): the allowed fields and sizes (at most 30 lines, names under 60 characters), the status must be PENDING, `expiresAt` within 30 minutes of the server time, nobody can list the collection, a cashier must claim an order before anything is billed, an unclaimed request dies after 3 minutes, plus a hidden honeypot field in the form. **Not guarded: how many requests one script may create.** Each is a write on the POS project (free limit 20,000 a day, shared with the café's billing counter) and may fill the cashier's pending list. Likelihood for a small café is low, impact high (the counter could be unable to write for the rest of the day). This **exists today and does not depend on the order safeguard.**
+**Why enforcing App Check is not the answer on Spark:** once enforced, at the 10,000-checks-a-month limit Google answers 429 and the **server would reject real customers**. A protection that stops working when the café is busiest is the wrong one.
+**Spark-compatible protection (needs a change in the POS repo, not built):** the same trick already used for Bug Logs: the order id carries a 30-minute bucket and a slot number (for example 30 slots), and the rule accepts only ids of that shape, so **at most about 1,440 creates a day can ever happen**, however many are sent (7% of the daily write limit). Trade-off: a script could fill the slots and block ordering for that half hour (customers are told to order at the counter); that is far better than losing the whole POS for a day. Needs POS rules + tests, the menu app's id generator, a rollout order (rules that accept both shapes first), and the owner's decision on the slot count (peak self-orders per half hour).
+**Fast enough when the reCAPTCHA allowance is gone:** measured with the simulated 429: the order left **1.9 seconds** after Place Order (3 waits of at most 3 s and 1 s are the hard ceiling), after the first failure the SDK answers in about 10 to 30 ms. Best case: **SP-3 (no reCAPTCHA for customers at all)**: zero checks used, about 350 KB and 3 requests less on every visit, no waiting at Place Order, nothing to run out. Recommended order: deploy the safeguard (SP-1) now, then SP-3 together with the bounded-id protection as one small "order door" project.

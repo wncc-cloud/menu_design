@@ -38,6 +38,11 @@ const _useDevPos = bool.fromEnvironment('USE_DEV_POS');
 /// Ignored unless USE_DEV_POS is also set, so it can never affect a prod build.
 const _skipAppCheck = bool.fromEnvironment('SKIP_APP_CHECK');
 
+/// Default false: the server does not enforce App Check, so a missing token never
+/// stops an order (plan/phase1c.md N.5). Pass `--dart-define=APP_CHECK_ENFORCED=true`
+/// only if enforcement is ever switched on in the Firebase console.
+const _appCheckEnforced = bool.fromEnvironment('APP_CHECK_ENFORCED');
+
 @riverpod
 OrderRequestRepository orderRequestRepository(Ref ref) {
   return const OrderRequestRepository(
@@ -51,5 +56,6 @@ OrderRequestRepository orderRequestRepository(Ref ref) {
     // billing app). Without USE_DEV_POS nothing changes.
     useLocalEmulator: _useLocalEmulator && !_useDevPos,
     skipAppCheck: _skipAppCheck && _useDevPos,
+    appCheckRequired: _appCheckEnforced,
   );
 }

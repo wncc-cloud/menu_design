@@ -136,12 +136,12 @@ class PosAppCheckService {
   /// still has to handle a missing/failed token gracefully at submit
   /// time regardless of whether this succeeds.
   ///
-  /// This is `await`ed directly in `main()` before the app renders at
-  /// all, so a hang here (not just a thrown error) would block the
-  /// ENTIRE app's launch, not only self-order — worse than the
-  /// `getToken()` hang phase11_7.md's live test actually caught. Same
-  /// defensive timeout, since a different real network condition than
-  /// the one tested could plausibly hang this specific call too.
+  /// `main()` calls this with `unawaited` (since 2026-09-04), so it never
+  /// delays the first paint; do NOT put an `await` back in front of it. It
+  /// still carries the same defensive 8 s timeout, because a different real
+  /// network condition than the one tested could plausibly hang this call too.
+  /// A missing token no longer stops an order (see
+  /// `OrderRequestRepository.appCheckRequired`).
   static Future<void> activate() async {
     final siteKey = _useDevPos ? _devRecaptchaSiteKey : _recaptchaSiteKey;
     if (siteKey.isEmpty) {
