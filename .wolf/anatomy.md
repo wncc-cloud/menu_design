@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-11-16T15:58:47.423Z
-> Files: 127 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T20:22:20.525Z
+> Files: 141 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ../../../../../../private/tmp/claude-502/-Users-wncc-Documents-development-projects-menu-design/5b8fb5be-2a0d-47f0-8346-dc05e8e6d13d/scratchpad/
 
@@ -103,13 +103,20 @@
 
 ## C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/02e2a1e6-8036-488f-bcc3-ded5cd4ba5e9/scratchpad/
 
+- `analyze_info.mjs` — Declares f (~624 tok)
 - `m_section.md` — M. Gaps filled (2026-11-16, late night): what was checked, what it showed, corrections, new risks (~3704 tok)
 - `msg1.txt` (~333 tok)
 - `msg2.txt` (~164 tok)
 - `msg3.txt` (~165 tok)
 - `n_section.md` — N. Phase 1b is LIVE; stay-on-Spark plan; the three open questions explained; code-change audit (2026 (~3244 tok)
+- `o_final.md` — O. Owner answers of 2026-11-17 and what was done (read with section N) (~2348 tok)
+- `o_section.md` — O. Owner answers of 2026-11-17 and what was done (read with section N) (~1760 tok)
+- `o10.md` — ## O.10 Console numbers received (Usage and billing screenshot, 2026-11-16 23:45 India) — closes gap (~630 tok)
+- `o11.md` — ## O.11 What is inside the Hosting download, and the emergency exit (measured and read from Google, (~968 tok)
+- `o12.md` — ## O.12 First-load speed of the live site, switching technology, and what the order door really has (~1667 tok)
 - `patch_m.mjs` — Declares S (~341 tok)
 - `patch_n.mjs` — Declares S (~223 tok)
+- `patch_o.mjs` — Declares S (~179 tok)
 
 ## C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/52ca2676-e8cb-4087-913c-9a05e90dd7f9/scratchpad/
 
@@ -167,6 +174,15 @@
 - `menu.tpl.html` — Phase 25 preview: Menu app (customer + owner admin) (~1844 tok)
 - `ui.js` — esc: toast, renderSide, logHtml + 5 more (~1251 tok)
 
+## C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/a90f83a0-d7d1-4845-a15e-0d5d13d1d24d/scratchpad/
+
+- `edit_plan.js` — ` ship with it).\n* Old cached menu bundles:"); (~7406 tok)
+- `edit_plan2.js` — fs: rep (~3578 tok)
+- `edit_plan3.js` — fs: rep, repLine (~2538 tok)
+- `edit_plan4.js` — fs: rep, repLine (~2650 tok)
+- `edit_plan5.js` — fs: rep, repLine (~3190 tok)
+- `edit_plan6.js` — fs: rep, repLine (~3018 tok)
+
 ## cafe_countryside_menu/
 
 
@@ -214,7 +230,7 @@
 
 ## cafe_countryside_menu/lib/core/services/
 
-- `pos_app_check_service.dart` — Firebase App Check for the POS (billing_cafe) project's Firestore (~2500 tok)
+- `pos_app_check_service.dart` — Firebase App Check for the POS (billing_cafe) project's Firestore (~2820 tok)
 
 ## cafe_countryside_menu/lib/features/admin/
 
@@ -294,7 +310,7 @@
 
 ## cafe_countryside_menu/lib/features/order/data/
 
-- `order_request_repository.dart` — phase_plan/phase11_5.md (billing_cafe repo) — plain-http REST client (~5562 tok)
+- `order_request_repository.dart` — phase_plan/phase11_5.md (billing_cafe repo) — plain-http REST client (~6395 tok)
 
 ## cafe_countryside_menu/lib/features/order/models/
 
@@ -307,7 +323,7 @@
 
 ## cafe_countryside_menu/lib/features/order/providers/
 
-- `order_request_provider.dart` — Declares _useLocalEmulator (~664 tok)
+- `order_request_provider.dart` — Declares _useLocalEmulator (~834 tok)
 
 ## cafe_countryside_menu/lib/features/shared/models/
 
@@ -334,6 +350,7 @@
 
 ## cafe_countryside_menu/test/
 
+- `app_check_fail_open_test.dart` — Spark-only rule (plan/phase1c.md N.5, owner decision 2026-11-17): a missing App (~1739 tok)
 - `order_request_create_retry_test.dart` — Safe retry + diagnostics for OrderRequestRepository.createRequest. (~2158 tok)
 - `phase1b_core_test.dart` — Phase 1b (plan/phase1b.md): pure logic. Activity core, India time, models, (~5158 tok)
 - `phase1b_hooks_test.dart` — Phase 1b: every instrumented admin action leaves ONE honest history row, only (~3050 tok)

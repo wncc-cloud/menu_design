@@ -1509,3 +1509,113 @@
 | 21:28 | Created C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/02e2a1e6-8036-488f-bcc3-ded5cd4ba5e9/scratchpad/msg1.txt | — | ~356 |
 | 21:28 | Created C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/02e2a1e6-8036-488f-bcc3-ded5cd4ba5e9/scratchpad/msg2.txt | — | ~175 |
 | 21:28 | Created C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/02e2a1e6-8036-488f-bcc3-ded5cd4ba5e9/scratchpad/msg3.txt | — | ~176 |
+| 21:30 | Edited cafe_countryside_menu/lib/features/order/data/order_request_repository.dart | modified rule() | ~207 |
+| 21:30 | Edited cafe_countryside_menu/lib/features/order/data/order_request_repository.dart | 2→3 lines | ~22 |
+| 21:30 | Edited cafe_countryside_menu/lib/features/order/data/order_request_repository.dart | added 1 condition(s) | ~110 |
+| 21:30 | Edited cafe_countryside_menu/lib/features/order/data/order_request_repository.dart | added 1 condition(s) | ~136 |
+| 21:30 | Edited cafe_countryside_menu/lib/features/order/data/order_request_repository.dart | added nullish coalescing | ~36 |
+| 21:30 | Edited cafe_countryside_menu/lib/features/order/data/order_request_repository.dart | 4→7 lines | ~128 |
+| 21:30 | Edited cafe_countryside_menu/lib/features/order/providers/order_request_provider.dart | 1→6 lines | ~99 |
+| 21:30 | Edited cafe_countryside_menu/lib/features/order/providers/order_request_provider.dart | 1→2 lines | ~24 |
+| 21:30 | Created cafe_countryside_menu/test/app_check_fail_open_test.dart | — | ~1316 |
+| 21:31 | Edited cafe_countryside_menu/lib/features/order/data/order_request_repository.dart | modified if() | ~27 |
+| 21:32 | Edited cafe_countryside_menu/lib/features/order/data/order_request_repository.dart | modified if() | ~19 |
+| 21:32 | Edited cafe_countryside_menu/lib/core/services/pos_app_check_service.dart | 6→6 lines | ~110 |
+| 21:35 | Created C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/02e2a1e6-8036-488f-bcc3-ded5cd4ba5e9/scratchpad/o_section.md | — | ~1877 |
+| 21:47 | Edited cafe_countryside_menu/lib/features/order/data/order_request_repository.dart | expanded (+9 lines) | ~174 |
+| 21:47 | Edited cafe_countryside_menu/lib/features/order/data/order_request_repository.dart | 2→4 lines | ~41 |
+| 21:47 | Edited cafe_countryside_menu/lib/features/order/data/order_request_repository.dart | added nullish coalescing | ~138 |
+| 21:47 | Edited cafe_countryside_menu/lib/features/order/data/order_request_repository.dart | getToken() → _requireToken() | ~74 |
+| 21:47 | Edited cafe_countryside_menu/lib/features/order/data/order_request_repository.dart | 2→2 lines | ~41 |
+| 21:47 | Edited cafe_countryside_menu/lib/features/order/data/order_request_repository.dart | 2→2 lines | ~35 |
+| 21:47 | Edited cafe_countryside_menu/test/app_check_fail_open_test.dart | 10→14 lines | ~129 |
+| 21:47 | Edited cafe_countryside_menu/test/app_check_fail_open_test.dart | added 1 import(s) | ~46 |
+| 21:47 | Edited cafe_countryside_menu/test/app_check_fail_open_test.dart | modified group() | ~381 |
+| 21:48 | Edited cafe_countryside_menu/lib/features/order/data/order_request_repository.dart | inline fix | ~15 |
+| 21:48 | Edited cafe_countryside_menu/lib/features/order/data/order_request_repository.dart | added nullish coalescing | ~32 |
+
+## Session: 2026-11-16 23:35
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-11-16 23:35
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 23:40 | Created C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/02e2a1e6-8036-488f-bcc3-ded5cd4ba5e9/scratchpad/o_final.md | — | ~2505 |
+| 23:40 | Created C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/02e2a1e6-8036-488f-bcc3-ded5cd4ba5e9/scratchpad/patch_o.mjs | — | ~179 |
+| 02:10 | Order safeguard SP-1 (fail-open without App Check token + bounded waits): code, 9 tests, 810 suite ok, real-browser dev checks A-D ok; phase1c.md section O; 3 commits made earlier | order_request_repository.dart, order_request_provider.dart, pos_app_check_service.dart, test/app_check_fail_open_test.dart, plan/phase1c.md | local only, not committed, not deployed | ~90000 |
+| 23:40 | Session end: 2 writes across 2 files (o_final.md, patch_o.mjs) | 0 reads | ~2876 tok |
+| 23:47 | Created C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/02e2a1e6-8036-488f-bcc3-ded5cd4ba5e9/scratchpad/o10.md | — | ~672 |
+| 00:05 | Read console Usage screenshots: Hosting 2.6 GB of 10 GB/month (25.5%), Firestore reads 1.2K/50K, writes 225/20K; gap 1 closed; added O.10 + gitignore gofullpage png | plan/phase1c.md, .gitignore | doc only | ~8000 |
+| 23:47 | Session end: 3 writes across 3 files (o_final.md, patch_o.mjs, o10.md) | 2 reads | ~3596 tok |
+| 23:50 | Session end: 3 writes across 3 files (o_final.md, patch_o.mjs, o10.md) | 2 reads | ~3596 tok |
+| 23:59 | Created C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/02e2a1e6-8036-488f-bcc3-ded5cd4ba5e9/scratchpad/analyze_info.mjs | — | ~624 |
+| 00:00 | Created C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/02e2a1e6-8036-488f-bcc3-ded5cd4ba5e9/scratchpad/o11.md | — | ~1033 |
+| 00:40 | Measured app download composition (dump-info): Flutter 63%, admin code+admin-only libs ~11%; brotli 944KB; Google docs: Spark disabled until next month, Blaze re-enables immediately, $0.15/GB; added O.11 | plan/phase1c.md | doc only | ~25000 |
+| 00:00 | Session end: 5 writes across 5 files (o_final.md, patch_o.mjs, o10.md, analyze_info.mjs, o11.md) | 2 reads | ~5370 tok |
+
+## Session: 2026-11-16 00:12
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 00:12 | Created C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/02e2a1e6-8036-488f-bcc3-ded5cd4ba5e9/scratchpad/o12.md | — | ~1778 |
+| 01:30 | Live-site cold trace (Fast 3G, CPU 4x): skeleton 0.8s, main.dart.js 922KB to 12.7s, canvaskit ~17s, firebase js 18-21s, recaptcha+fonts 26-34s; found App Check is monitor-only (unenforced) so write-spam on POS customerOrderRequests is unbounded; added O.12 | plan/phase1c.md | doc only, no code | ~30000 |
+| 00:12 | Session end: 1 writes across 1 files (o12.md) | 0 reads | ~1905 tok |
+| 00:18 | Session end: 1 writes across 1 files (o12.md) | 5 reads | ~7301 tok |
+
+## Session: 2026-11-16 00:26
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-11-16 00:26
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-01 22:40
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-01 23:52
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-01 23:53
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 00:50 | Deploy/commit status report for menu + billing; tests menu 810 ok, billing 2725 ok | .wolf/buglog.json, cerebrum.md | no code changed, nothing committed or deployed | ~60000 |
+
+## Session: 2026-12-01 01:03
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-01 01:05
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 01:25 | Created C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/a90f83a0-d7d1-4845-a15e-0d5d13d1d24d/scratchpad/edit_plan.js | — | ~7406 |
+| 00:55 | Plan phase25_pre_order_link review round 4: 5 fixes (log sources, hosting gate, waiting-at-once cap, rebuild after commit, B split) | billing-cafe/phase_plan/phase25_pre_order_link/*.md | docs only, nothing committed | ~40000 |
+| 01:25 | Session end: 1 writes across 1 files (edit_plan.js) | 0 reads | ~7406 tok |
+| 01:27 | Session end: 1 writes across 1 files (edit_plan.js) | 0 reads | ~7406 tok |
+| 01:34 | Created C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/a90f83a0-d7d1-4845-a15e-0d5d13d1d24d/scratchpad/edit_plan2.js | — | ~3578 |
+| 01:10 | Plan review round 5: table change, own cart, guard scope, offline, P32 proposal | phase25_pre_order_link/*.md | docs only | ~30000 |
+| 01:34 | Session end: 2 writes across 2 files (edit_plan.js, edit_plan2.js) | 0 reads | ~10984 tok |
+| 01:38 | Created C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/a90f83a0-d7d1-4845-a15e-0d5d13d1d24d/scratchpad/edit_plan3.js | — | ~2538 |
+| 01:30 | Plan: delivered marker decided (P32), Customer-left end-link + restore (P33) | phase25_pre_order_link/*.md | docs only | ~15000 |
+| 01:38 | Session end: 3 writes across 3 files (edit_plan.js, edit_plan2.js, edit_plan3.js) | 0 reads | ~13522 tok |
+| 01:42 | Created C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/a90f83a0-d7d1-4845-a15e-0d5d13d1d24d/scratchpad/edit_plan4.js | — | ~2650 |
+| 02:00 | Plan P35: closed paid order keeps link, Add items on CLOSED page, reopen via F4 | phase25_pre_order_link/*.md | docs only | ~12000 |
+| 01:42 | Session end: 4 writes across 4 files (edit_plan.js, edit_plan2.js, edit_plan3.js, edit_plan4.js) | 0 reads | ~16172 tok |
+| 01:46 | Session end: 4 writes across 4 files (edit_plan.js, edit_plan2.js, edit_plan3.js, edit_plan4.js) | 0 reads | ~16172 tok |
+| 01:49 | Created C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/a90f83a0-d7d1-4845-a15e-0d5d13d1d24d/scratchpad/edit_plan5.js | — | ~3190 |
+| 01:50 | Session end: 5 writes across 5 files (edit_plan.js, edit_plan2.js, edit_plan3.js, edit_plan4.js, edit_plan5.js) | 0 reads | ~19362 tok |
+| 01:52 | Created C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/a90f83a0-d7d1-4845-a15e-0d5d13d1d24d/scratchpad/edit_plan6.js | — | ~3018 |
+| 02:40 | Plan rounds 7+8: baseUrl setting, settings plumbing, rebuild race, D1/D2 split, AppSettings name | phase25_pre_order_link/*.md | docs only | ~25000 |
+| 01:53 | Session end: 6 writes across 6 files (edit_plan.js, edit_plan2.js, edit_plan3.js, edit_plan4.js, edit_plan5.js) | 0 reads | ~22380 tok |

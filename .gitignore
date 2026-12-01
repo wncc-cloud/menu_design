@@ -45,3 +45,4 @@ deploy_backups/sourcemaps/
 # Private data and local captures: the daily orders export holds customer names and phone numbers. NEVER commit.
 *Daily Backup*Orders*.csv
 /screencapture-*.png
+/gofullpage-*.png

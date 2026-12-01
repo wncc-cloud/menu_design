@@ -2359,6 +2359,150 @@
       "related_bugs": [],
       "occurrences": 1,
       "last_seen": "2026-11-16T13:25:26.809Z"
+    },
+    {
+      "id": "bug-147",
+      "timestamp": "2026-11-16T16:00:01.993Z",
+      "error_message": "Wrong reference: client should be appCheckRequired",
+      "file": "cafe_countryside_menu/lib/features/order/data/order_request_repository.dart",
+      "root_cause": "Used \"client\" instead of \"appCheckRequired\"",
+      "fix": "Changed client → appCheckRequired",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-11-16T16:00:01.993Z"
+    },
+    {
+      "id": "bug-148",
+      "timestamp": "2026-11-16T16:00:03.102Z",
+      "error_message": "Null/undefined access in ",
+      "file": "cafe_countryside_menu/lib/features/order/data/order_request_repository.dart",
+      "root_cause": "Property access on potentially null/undefined value",
+      "fix": "Added null safety (optional chaining or null check) | Also: if (token == null && appCheckRequired) return false;; final r = await _get(_documentUri(id), _appCheckHeader(token",
+      "tags": [
+        "auto-detected",
+        "null-safety",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 2,
+      "last_seen": "2026-11-16T16:00:05.995Z"
+    },
+    {
+      "id": "bug-149",
+      "timestamp": "2026-11-16T16:00:07.127Z",
+      "error_message": "Significant refactor of ",
+      "file": "cafe_countryside_menu/lib/features/order/data/order_request_repository.dart",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 4→7 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-11-16T16:00:07.127Z"
+    },
+    {
+      "id": "bug-150",
+      "timestamp": "2026-11-16T16:01:38.772Z",
+      "error_message": "Wrong condition in logic",
+      "file": "cafe_countryside_menu/lib/features/order/data/order_request_repository.dart",
+      "root_cause": "Condition was: if (appCheckRequired)",
+      "fix": "Changed to: if (appCheckRequired || true)",
+      "tags": [
+        "auto-detected",
+        "logic-fix",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 2,
+      "last_seen": "2026-11-16T16:02:07.933Z"
+    },
+    {
+      "id": "bug-151",
+      "timestamp": "2026-11-16T16:17:20.740Z",
+      "error_message": "Null/undefined access in ",
+      "file": "cafe_countryside_menu/lib/features/order/data/order_request_repository.dart",
+      "root_cause": "Property access on potentially null/undefined value",
+      "fix": "Added null safety (optional chaining or null check) | Also: final token = appCheckRequired ? await pending : await pendi",
+      "tags": [
+        "auto-detected",
+        "null-safety",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 2,
+      "last_seen": "2026-11-16T16:18:58.710Z"
+    },
+    {
+      "id": "bug-152",
+      "timestamp": "2026-11-16T16:17:23.114Z",
+      "error_message": "Wrong return value",
+      "file": "cafe_countryside_menu/lib/features/order/data/order_request_repository.dart",
+      "root_cause": "Was returning: false;",
+      "fix": "Now returns: false; // enforced build and no token: cannot ask",
+      "tags": [
+        "auto-detected",
+        "return-value",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-11-16T16:17:23.114Z"
+    },
+    {
+      "id": "bug-153",
+      "timestamp": "2026-11-16T16:17:47.046Z",
+      "error_message": "Incorrect value in code",
+      "file": "cafe_countryside_menu/test/app_check_fail_open_test.dart",
+      "root_cause": "Had 'package:cafe_countryside_menu/features/order/data",
+      "fix": "Changed to 'package:cafe_countryside_menu/core/services/pos_a",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-11-16T16:17:47.046Z"
+    },
+    {
+      "id": "bug-154",
+      "timestamp": "2026-11-16T16:17:48.137Z",
+      "error_message": "Missing await",
+      "file": "cafe_countryside_menu/test/app_check_fail_open_test.dart",
+      "root_cause": "Async call without await — returned Promise instead of value",
+      "fix": "Added await to async call",
+      "tags": [
+        "auto-detected",
+        "async-fix",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-11-16T16:17:48.137Z"
+    },
+    {
+      "id": "bug-155",
+      "timestamp": "2026-12-01T19:22:24.943Z",
+      "error_message": "flutter analyze reports thousands of errors and every test file fails to load (Cannot find path ...Local/Pub/Cache...)",
+      "file": ".dart_tool/package_config.json (both repos)",
+      "root_cause": "PUB_CACHE is now D:DevCachePubCache but package_config.json still pointed at the old C: cache",
+      "fix": "flutter pub get --enforce-lockfile in each app",
+      "tags": [
+        "flutter",
+        "pub-cache",
+        "environment"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-01T19:22:24.943Z"
     }
   ]
 }
