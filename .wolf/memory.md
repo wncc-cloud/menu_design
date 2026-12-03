@@ -1638,3 +1638,16 @@
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
 | 12:00 | Read-only review of billing-cafe phase25_pre_order_link plan (location, build prompts, owner manual steps); found plan gaps, no plan/code edits | D:/dev/billing-cafe/phase_plan/phase25_pre_order_link | reported to owner | ~60k |
+| 10:39 | Created C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/146817e0-6a57-4aa0-a78d-8fdd9d1d7d01/scratchpad/patch01.js | — | ~6078 |
+| 10:41 | Created C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/146817e0-6a57-4aa0-a78d-8fdd9d1d7d01/scratchpad/new/04_inc_A_data_rules_settings.md | — | ~944 |
+| 10:41 | Created C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/146817e0-6a57-4aa0-a78d-8fdd9d1d7d01/scratchpad/new/05_inc_B_publish_and_staff_ui.md | — | ~1627 |
+| 10:41 | Created C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/146817e0-6a57-4aa0-a78d-8fdd9d1d7d01/scratchpad/new/07_inc_D_addon_requests.md | — | ~1507 |
+| 10:42 | Created C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/146817e0-6a57-4aa0-a78d-8fdd9d1d7d01/scratchpad/new/00_README.md | — | ~979 |
+| 10:42 | Created C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/146817e0-6a57-4aa0-a78d-8fdd9d1d7d01/scratchpad/new/09_owner_checklist.md | — | ~478 |
+| 10:42 | Created C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/146817e0-6a57-4aa0-a78d-8fdd9d1d7d01/scratchpad/new/10_owner_guide.md | — | ~2052 |
+| 10:42 | Created C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/146817e0-6a57-4aa0-a78d-8fdd9d1d7d01/scratchpad/new/11_prompts.md | — | ~1711 |
+| 10:43 | Created C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/146817e0-6a57-4aa0-a78d-8fdd9d1d7d01/scratchpad/patch2.js | — | ~3437 |
+| 10:43 | Created C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/146817e0-6a57-4aa0-a78d-8fdd9d1d7d01/scratchpad/patch3.js | — | ~981 |
+| 13:00 | Pushed current work; branch add-more-item-from-link created in menu_design and billing-cafe; phase25_pre_order_link plan revised in billing-cafe (uncommitted) | D:/dev/billing-cafe/phase_plan/phase25_pre_order_link | docs only | ~90k |
+| 10:43 | Session end: 10 writes across 10 files (patch01.js, 04_inc_A_data_rules_settings.md, 05_inc_B_publish_and_staff_ui.md, 07_inc_D_addon_requests.md, 00_README.md) | 10 reads | ~20456 tok |
+| 10:47 | Created C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/146817e0-6a57-4aa0-a78d-8fdd9d1d7d01/scratchpad/patch4.js | — | ~617 |

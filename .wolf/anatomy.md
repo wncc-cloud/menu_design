@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T20:22:20.525Z
-> Files: 141 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-03T05:17:52.373Z
+> Files: 152 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ../../../../../../private/tmp/claude-502/-Users-wncc-Documents-development-projects-menu-design/5b8fb5be-2a0d-47f0-8346-dc05e8e6d13d/scratchpad/
 
@@ -117,6 +117,23 @@
 - `patch_m.mjs` — Declares S (~341 tok)
 - `patch_n.mjs` — Declares S (~223 tok)
 - `patch_o.mjs` — Declares S (~179 tok)
+
+## C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/146817e0-6a57-4aa0-a78d-8fdd9d1d7d01/scratchpad/
+
+- `patch01.js` — Declares fs (~6078 tok)
+- `patch2.js` — fs: patch (~3437 tok)
+- `patch3.js` — fs: patch (~981 tok)
+- `patch4.js` — fs: patch (~617 tok)
+
+## C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/146817e0-6a57-4aa0-a78d-8fdd9d1d7d01/scratchpad/new/
+
+- `00_README.md` — Phase 25-pre — Order link + add-on requests (pay later only) (~917 tok)
+- `04_inc_A_data_rules_settings.md` — Increment A — Data, rules and the Admin settings (invisible to customers) (~885 tok)
+- `05_inc_B_publish_and_staff_ui.md` — Increment B — Create the link (B1), keep it right after every change (B2) (~1525 tok)
+- `07_inc_D_addon_requests.md` — Increment D — Add items from the link; the cashier's ADD-ON card — MILESTONE 2 (~1412 tok)
+- `09_owner_checklist.md` — 09 — Owner decisions and results (~448 tok)
+- `10_owner_guide.md` — 10 — Owner guide: every manual step, in time order (~1923 tok)
+- `11_prompts.md` — 11 — Prompts, with self-test (~1604 tok)
 
 ## C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/52ca2676-e8cb-4087-913c-9a05e90dd7f9/scratchpad/
 
