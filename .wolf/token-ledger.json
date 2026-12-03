@@ -2,12 +2,12 @@
   "version": 1,
   "created_at": "2026-07-04T17:27:56.152Z",
   "lifetime": {
-    "total_tokens_estimated": 10171682,
-    "total_reads": 2561,
-    "total_writes": 6334,
-    "total_sessions": 87,
+    "total_tokens_estimated": 10216442,
+    "total_reads": 2571,
+    "total_writes": 6346,
+    "total_sessions": 90,
     "anatomy_hits": 722,
-    "anatomy_misses": 1778,
+    "anatomy_misses": 1787,
     "repeated_reads_blocked": 815,
     "estimated_savings_vs_bare_cli": 10109037
   },
@@ -51476,6 +51476,174 @@
         "output_tokens_estimated": 22380,
         "reads_count": 0,
         "writes_count": 6,
+        "repeated_reads_blocked": 0,
+        "anatomy_lookups": 0
+      }
+    },
+    {
+      "id": "session-2026-12-01-0105",
+      "started": "2026-12-01T19:35:06.763Z",
+      "ended": "2026-12-01T20:26:50.517Z",
+      "reads": [],
+      "writes": [
+        {
+          "file": "C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/a90f83a0-d7d1-4845-a15e-0d5d13d1d24d/scratchpad/edit_plan.js",
+          "tokens_estimated": 7406,
+          "action": "create"
+        },
+        {
+          "file": "C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/a90f83a0-d7d1-4845-a15e-0d5d13d1d24d/scratchpad/edit_plan2.js",
+          "tokens_estimated": 3578,
+          "action": "create"
+        },
+        {
+          "file": "C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/a90f83a0-d7d1-4845-a15e-0d5d13d1d24d/scratchpad/edit_plan3.js",
+          "tokens_estimated": 2538,
+          "action": "create"
+        },
+        {
+          "file": "C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/a90f83a0-d7d1-4845-a15e-0d5d13d1d24d/scratchpad/edit_plan4.js",
+          "tokens_estimated": 2650,
+          "action": "create"
+        },
+        {
+          "file": "C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/a90f83a0-d7d1-4845-a15e-0d5d13d1d24d/scratchpad/edit_plan5.js",
+          "tokens_estimated": 3190,
+          "action": "create"
+        },
+        {
+          "file": "C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/a90f83a0-d7d1-4845-a15e-0d5d13d1d24d/scratchpad/edit_plan6.js",
+          "tokens_estimated": 3018,
+          "action": "create"
+        }
+      ],
+      "totals": {
+        "input_tokens_estimated": 0,
+        "output_tokens_estimated": 22380,
+        "reads_count": 0,
+        "writes_count": 6,
+        "repeated_reads_blocked": 0,
+        "anatomy_lookups": 0
+      }
+    },
+    {
+      "id": "session-2026-12-01-0105",
+      "started": "2026-12-01T19:35:06.763Z",
+      "ended": "2026-12-01T20:28:46.280Z",
+      "reads": [],
+      "writes": [
+        {
+          "file": "C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/a90f83a0-d7d1-4845-a15e-0d5d13d1d24d/scratchpad/edit_plan.js",
+          "tokens_estimated": 7406,
+          "action": "create"
+        },
+        {
+          "file": "C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/a90f83a0-d7d1-4845-a15e-0d5d13d1d24d/scratchpad/edit_plan2.js",
+          "tokens_estimated": 3578,
+          "action": "create"
+        },
+        {
+          "file": "C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/a90f83a0-d7d1-4845-a15e-0d5d13d1d24d/scratchpad/edit_plan3.js",
+          "tokens_estimated": 2538,
+          "action": "create"
+        },
+        {
+          "file": "C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/a90f83a0-d7d1-4845-a15e-0d5d13d1d24d/scratchpad/edit_plan4.js",
+          "tokens_estimated": 2650,
+          "action": "create"
+        },
+        {
+          "file": "C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/a90f83a0-d7d1-4845-a15e-0d5d13d1d24d/scratchpad/edit_plan5.js",
+          "tokens_estimated": 3190,
+          "action": "create"
+        },
+        {
+          "file": "C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/a90f83a0-d7d1-4845-a15e-0d5d13d1d24d/scratchpad/edit_plan6.js",
+          "tokens_estimated": 3018,
+          "action": "create"
+        }
+      ],
+      "totals": {
+        "input_tokens_estimated": 0,
+        "output_tokens_estimated": 22380,
+        "reads_count": 0,
+        "writes_count": 6,
+        "repeated_reads_blocked": 0,
+        "anatomy_lookups": 0
+      }
+    },
+    {
+      "id": "session-2026-12-03-1028",
+      "started": "2026-12-03T04:58:48.144Z",
+      "ended": "2026-12-03T05:02:02.780Z",
+      "reads": [
+        {
+          "file": "D:/dev/billing-cafe/phase_plan/phase25_pre_order_link/00_README.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/dev/billing-cafe/phase_plan/phase25_pre_order_link/01_design.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/dev/billing-cafe/phase_plan/phase25_pre_order_link/02_code_audit.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/dev/billing-cafe/phase_plan/phase25_pre_order_link/03_edge_cases.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/dev/billing-cafe/phase_plan/phase25_pre_order_link/04_inc_A_data_rules_settings.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/dev/billing-cafe/phase_plan/phase25_pre_order_link/05_inc_B_publish_and_staff_ui.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/dev/billing-cafe/phase_plan/phase25_pre_order_link/06_inc_C_customer_page_view.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/dev/billing-cafe/phase_plan/phase25_pre_order_link/08_inc_E_whatsapp_qr.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/dev/billing-cafe/phase_plan/phase25_pre_order_link/09_owner_checklist.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/dev/billing-cafe/phase_plan/phase25_pre_order_link/07_inc_D_addon_requests.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        }
+      ],
+      "writes": [],
+      "totals": {
+        "input_tokens_estimated": 0,
+        "output_tokens_estimated": 0,
+        "reads_count": 10,
+        "writes_count": 0,
         "repeated_reads_blocked": 0,
         "anatomy_lookups": 0
       }
