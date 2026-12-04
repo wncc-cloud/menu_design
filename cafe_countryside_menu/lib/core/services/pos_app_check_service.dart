@@ -96,7 +96,7 @@ class PosAppCheckService {
 
   // Diagnostics only (Bug Logs): why getToken() had no token. Never changes behaviour.
   static final Stopwatch _sinceStart = Stopwatch();
-  static String _activateState = 'not-started'; // not-started | pending | ok | failed | skipped
+  static String _activateState = 'not-started'; // not-started | deferred | pending | ok | failed | skipped
   static int? _activateMs;
 
   // Completes when activate() finishes (ok or failed). getToken() waits on it:
@@ -123,11 +123,49 @@ class PosAppCheckService {
 
   @visibleForTesting
   static void debugReset() {
+    debugConnect = null;
     _posApp = null;
     _activateState = 'not-started';
     _activateMs = null;
     _ready = null;
     _sinceStart..stop()..reset();
+  }
+
+  /// phase25-pre P36: a page opened directly on a customer's order link
+  /// (`/o/<linkId>`) never starts reCAPTCHA: it only reads one public document,
+  /// and every start spends one of the free monthly assessments.
+  static bool isOrderLinkUrl(Uri url) => url.path.startsWith('/o/');
+
+  /// What `main()` calls, with the URL the browser opened. Never awaited.
+  static Future<void> activateForStartUrl(Uri url) {
+    if (isOrderLinkUrl(url)) {
+      _activateState = 'deferred';
+      return Future<void>.value();
+    }
+    return activate();
+  }
+
+  /// P48: a visitor who started on an order link and then goes on to order in
+  /// the same tab starts App Check there. Does nothing in every other case, so
+  /// it is safe to call twice.
+  static Future<void> activateIfDeferred() => _activateState == 'deferred' ? activate() : Future<void>.value();
+
+  /// False while nothing was ever started: there is no token to wait for.
+  static bool get hasStarted => const {'pending', 'ok', 'failed'}.contains(_activateState);
+
+  /// Test seam: replaces the real Firebase / reCAPTCHA start.
+  @visibleForTesting
+  static Future<void> Function(String siteKey)? debugConnect;
+
+  static Future<void> _connect(String siteKey) async {
+    final posApp = await Firebase.initializeApp(
+      name: 'appCheckOnly',
+      options: _useDevPos ? _devOptions : _posOptions,
+    );
+    await FirebaseAppCheck.instanceFor(app: posApp)
+        .activate(providerWeb: ReCaptchaEnterpriseProvider(siteKey))
+        .timeout(const Duration(seconds: 8));
+    _posApp = posApp;
   }
 
   /// Never throws — a blocked reCAPTCHA script, restrictive wifi, or a
@@ -152,14 +190,7 @@ class PosAppCheckService {
     final ready = _ready = Completer<void>();
     _sinceStart..reset()..start();
     try {
-      final posApp = await Firebase.initializeApp(
-        name: 'appCheckOnly',
-        options: _useDevPos ? _devOptions : _posOptions,
-      );
-      await FirebaseAppCheck.instanceFor(app: posApp)
-          .activate(providerWeb: ReCaptchaEnterpriseProvider(siteKey))
-          .timeout(const Duration(seconds: 8));
-      _posApp = posApp;
+      await (debugConnect ?? _connect)(siteKey);
       _activateMs = _sinceStart.elapsedMilliseconds;
       _activateState = 'ok';
     } catch (e, st) {

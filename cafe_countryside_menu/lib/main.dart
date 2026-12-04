@@ -105,7 +105,9 @@ Future<void> _start() async {
   // PosAppCheckService.getToken()'s own null-safe fallback), so it must
   // never delay first paint for the menu-browsing majority of visitors.
   // Never fatal — see PosAppCheckService.activate()'s own doc.
-  unawaited(PosAppCheckService.activate());
+  // phase25-pre P36: except on an order link (/o/<id>), which never loads
+  // reCAPTCHA; checkout starts it there if the visitor goes on to order.
+  unawaited(PosAppCheckService.activateForStartUrl(Uri.base));
   runApp(const ProviderScope(child: CafeApp()));
 }
 

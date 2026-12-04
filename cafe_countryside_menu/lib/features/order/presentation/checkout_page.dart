@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/services/pos_app_check_service.dart';
 import '../../menu/models/item_model.dart';
 import '../../menu/presentation/fresh_business_provider.dart';
 import '../../menu/presentation/menu_provider.dart';
@@ -53,6 +55,8 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
   @override
   void initState() {
     super.initState();
+    // phase25-pre P48: a tab that started on an order link has no App Check yet.
+    unawaited(PosAppCheckService.activateIfDeferred());
     // L3: name / phone remembered on THIS phone from an earlier order.
     final saved = readSavedCustomer(ref.read(localStoreProvider));
     if (saved != null) {
