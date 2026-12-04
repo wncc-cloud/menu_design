@@ -7,6 +7,7 @@ import 'package:cafe_countryside_menu/features/order/data/order_link_addon_repos
 import 'package:cafe_countryside_menu/features/order/data/order_link_repository.dart';
 import 'package:cafe_countryside_menu/features/order/data/order_request_repository.dart';
 import 'package:cafe_countryside_menu/features/order/providers/order_link_addon_repository_provider.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:http/http.dart' as http;
 
 import 'order_link_fixtures.dart';
@@ -28,6 +29,9 @@ class FakeCounter extends http.BaseClient {
 
   /// True = every create is refused (add-ons switched off in billing).
   bool refuseCreates = false;
+
+  /// Every create answers with this status (a server fault).
+  int? createError;
 
   /// Server clock minus phone clock.
   Duration serverAhead = Duration.zero;
@@ -80,6 +84,7 @@ class FakeCounter extends http.BaseClient {
         dropCreatesBeforeSaving--;
         throw http.ClientException('Failed to fetch');
       }
+      if (createError != null) return _refuse(createError!, 'INTERNAL');
       if (requests.containsKey(id)) return _refuse(409, 'ALREADY_EXISTS');
       final fields = (jsonDecode(request.body) as Map<String, dynamic>)['fields'] as Map<String, dynamic>;
       final data = {for (final e in fields.entries) e.key: decodeFirestoreValue(e.value as Map<String, dynamic>)};
@@ -144,7 +149,7 @@ OrderLinkAddOnRepository addOnRepo(http.Client client, {DateTime Function()? now
 
 /// For tests of the link page that are not about adding items: the café status
 /// is answered here, apart from the client whose link reads they count.
-cafeOverride([bool open = true]) =>
+Override cafeOverride([bool open = true]) =>
     orderLinkAddOnRepositoryProvider.overrideWithValue(addOnRepo(FakeCounter(cafeOpen: open)));
 
 /// The link repository over the same fake counter.

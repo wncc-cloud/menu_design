@@ -1,5 +1,7 @@
 // phase25-pre D2 step 11 (03 C3, A1, A6, D6, D7, T6, T7, Y3): the "Add items"
 // button and page. The menu cart is never touched.
+import 'dart:async';
+
 import 'package:cafe_countryside_menu/core/services/browser_storage.dart';
 import 'package:cafe_countryside_menu/core/services/pos_app_check_service.dart';
 import 'package:cafe_countryside_menu/core/services/storage_providers.dart';
@@ -7,6 +9,7 @@ import 'package:cafe_countryside_menu/features/menu/models/item_model.dart';
 import 'package:cafe_countryside_menu/features/menu/models/menu_snapshot_model.dart';
 import 'package:cafe_countryside_menu/features/menu/models/section_model.dart';
 import 'package:cafe_countryside_menu/features/order/models/cart_line.dart';
+import 'package:cafe_countryside_menu/features/order/models/order_link_addon.dart';
 import 'package:cafe_countryside_menu/features/order/presentation/order_link_add_page.dart';
 import 'package:cafe_countryside_menu/features/order/presentation/order_link_page.dart';
 import 'package:cafe_countryside_menu/features/order/providers/cart_provider.dart';
@@ -48,7 +51,8 @@ late RecordingSender sender;
 late List<ItemModel> menu;
 late GoRouter router;
 
-Future<ProviderContainer> pump(WidgetTester tester, {String? at, Size size = const Size(480, 1800), double scale = 1}) async {
+Future<ProviderContainer> pump(WidgetTester tester,
+    {String? at, Size size = const Size(480, 1800), double scale = 1, bool realSender = false}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
@@ -58,7 +62,7 @@ Future<ProviderContainer> pump(WidgetTester tester, {String? at, Size size = con
     orderLinkAddOnRepositoryProvider.overrideWithValue(addOnRepo(counter)),
     localStoreProvider.overrideWithValue(local),
     sessionStoreProvider.overrideWithValue(session),
-    orderLinkAddOnSenderProvider.overrideWithValue(sender),
+    if (!realSender) orderLinkAddOnSenderProvider.overrideWithValue(sender),
     addOnMenuFetchProvider.overrideWithValue(() async => menuOf(menu)),
   ]);
   addTearDown(c.dispose);
@@ -324,6 +328,85 @@ void main() {
       await tap(tester, 'addon-send');
       await tap(tester, 'addon-confirm-send');
       expect(tester.takeException(), isNull);
+      await leave(tester);
+    });
+  });
+
+  group('sending from the page', () {
+    Future<void> choose(WidgetTester tester) async {
+      await pump(tester, realSender: true);
+      await tap(tester, 'addon-plus-tea');
+    }
+
+    Future<void> send(WidgetTester tester) async {
+      await tap(tester, 'addon-send');
+      await tap(tester, 'addon-confirm-send');
+    }
+
+    testWidgets('addon_double_tap_idempotent: Send pressed twice, and again while sending: one request', (tester) async {
+      final gate = Completer<void>();
+      counter.createGate = gate.future;
+      await choose(tester);
+      await tester.tap(find.byKey(const Key('addon-send')));
+      await tester.tap(find.byKey(const Key('addon-send')), warnIfMissed: false);
+      await settle(tester);
+      expect(find.byKey(const Key('addon-confirm')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('addon-confirm-send')));
+      await settle(tester);
+      expect(enabled(tester, 'addon-send'), isFalse, reason: 'disabled while sending');
+      expect(enabled(tester, 'addon-plus-tea'), isFalse, reason: 'the list cannot change under the send');
+      await tester.tap(find.byKey(const Key('addon-send')), warnIfMissed: false);
+      await settle(tester);
+      expect(find.byKey(const Key('addon-confirm')), findsNothing);
+      gate.complete();
+      await settle(tester);
+      expect(counter.requests.keys, ['${kLinkId}_1']);
+      expect(router.state.uri.path, '/o/$kLinkId', reason: 'back to the order, where its status is shown');
+      await leave(tester);
+    });
+
+    testWidgets('addon_double_tap_idempotent: two submits in the same moment', (tester) async {
+      final c = await pump(tester, realSender: true);
+      await tap(tester, 'addon-plus-tea');
+      final page = c.read(orderLinkAddPageProvider(kLinkId).notifier);
+      final both = [page.submit(), page.submit()];
+      await settle(tester);
+      final results = await Future.wait(both);
+      expect(results.whereType<AddSubmitSent>(), hasLength(1));
+      expect(results.whereType<AddSubmitNothing>(), hasLength(1));
+      expect(counter.creates, hasLength(1));
+      await leave(tester);
+    });
+
+    testWidgets('leaving the page while it is sending still records the request', (tester) async {
+      final gate = Completer<void>();
+      counter.createGate = gate.future;
+      await choose(tester);
+      await send(tester);
+      await tap(tester, 'addon-back');
+      gate.complete();
+      await settle(tester);
+      expect(counter.requests, hasLength(1));
+      expect(AddOnRecordStore(local, kLinkId).read().single.status, AddOnStatus.waiting);
+      expect(session.read(addOnCartKey(kLinkId)), isNull, reason: 'sent items are not offered again');
+      await leave(tester);
+    });
+
+    testWidgets('addon_switched_off_message', (tester) async {
+      counter.refuseCreates = true;
+      await choose(tester);
+      await send(tester);
+      expect(find.textContaining('Adding items is not available right now. Please ask at the counter.'), findsOneWidget);
+      await leave(tester);
+    });
+
+    testWidgets('addon_cap_reached_message: says to order at the counter, not that requests wait', (tester) async {
+      counter.linkChanges = {'maxAddOns': intField(1)};
+      counter.requests['${kLinkId}_1'] = {'shortCode': 'ZZZZ', 'addOnLinkId': kLinkId};
+      await choose(tester);
+      await send(tester);
+      expect(find.textContaining("This link can't take more requests. Please order at the counter."), findsOneWidget);
+      expect(find.textContaining('waiting'), findsNothing);
       await leave(tester);
     });
   });
