@@ -1,6 +1,5 @@
 // phase25-pre C step 6 (03 C9, G16): "See my order" on the status page of a
 // menu order, only once the link can really be read.
-import 'dart:async';
 
 import 'package:cafe_countryside_menu/core/services/browser_storage.dart';
 import 'package:cafe_countryside_menu/core/services/storage_providers.dart';
