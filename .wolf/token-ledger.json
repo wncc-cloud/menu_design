@@ -2,14 +2,14 @@
   "version": 1,
   "created_at": "2026-07-04T17:27:56.152Z",
   "lifetime": {
-    "total_tokens_estimated": 10297340,
-    "total_reads": 2622,
-    "total_writes": 6377,
-    "total_sessions": 91,
-    "anatomy_hits": 726,
-    "anatomy_misses": 1830,
-    "repeated_reads_blocked": 815,
-    "estimated_savings_vs_bare_cli": 10109837
+    "total_tokens_estimated": 10377352,
+    "total_reads": 2723,
+    "total_writes": 6396,
+    "total_sessions": 94,
+    "anatomy_hits": 743,
+    "anatomy_misses": 1913,
+    "repeated_reads_blocked": 817,
+    "estimated_savings_vs_bare_cli": 10113237
   },
   "sessions": [
     {
@@ -52174,6 +52174,792 @@
         "writes_count": 10,
         "repeated_reads_blocked": 0,
         "anatomy_lookups": 2
+      }
+    },
+    {
+      "id": "session-2026-12-04-1148",
+      "started": "2026-12-04T06:18:58.155Z",
+      "ended": "2026-12-04T08:20:51.467Z",
+      "reads": [
+        {
+          "file": "d:/dev/menu_design/phase_plan/phase25_pre_order_link/11_prompts.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/billing-cafe/phase_plan/phase25_pre_order_link/11_prompts.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/billing-cafe/phase_plan/phase25_pre_order_link/06_inc_C_customer_page_view.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/billing-cafe/phase_plan/phase25_pre_order_link/00_README.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/billing-cafe/CLAUDE.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/billing-cafe/phase_plan/phase25_pre_order_link/01_design.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/lib/features/order/data/order_request_repository.dart",
+          "tokens_estimated": 6395,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/lib/features/order/presentation/order_status_page.dart",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/lib/main.dart",
+          "tokens_estimated": 1629,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/lib/core/services/pos_app_check_service.dart",
+          "tokens_estimated": 2820,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/tool/rules_tests/clientlogs_rules_test.mjs",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/plan/screenshots_C/status_see_my_order_360.png",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/plan/screenshots_C/link_unpaid_360.png",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/plan/screenshots_C/link_unpaid_en_hi_320.png",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/plan/screenshots_C/link_cancel_discount_1366.png",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/plan/screenshots_C/link_closed_360.png",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/plan/screenshots_C/link_reopened_balance_360.png",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/plan/screenshots_C/link_ended_360.png",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/plan/screenshots_C/menu_my_order_chip_320.png",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/plan/screenshots_C/link_offline_320.png",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/plan/screenshots_C/link_refresh_failed_360.png",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/plan/screenshots_C/old_bundle_on_link.png",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        }
+      ],
+      "writes": [
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/tool/rules_tests/clientlogs_rules_test.mjs",
+          "tokens_estimated": 190,
+          "action": "edit"
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/test/support/order_link_fixtures.dart",
+          "tokens_estimated": 817,
+          "action": "create"
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/test/order_link_repository_test.dart",
+          "tokens_estimated": 2391,
+          "action": "create"
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/lib/features/order/models/order_link_view.dart",
+          "tokens_estimated": 1646,
+          "action": "create"
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/lib/features/order/data/order_link_repository.dart",
+          "tokens_estimated": 2065,
+          "action": "create"
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/lib/features/order/data/order_link_repository.dart",
+          "tokens_estimated": 87,
+          "action": "edit"
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/test/order_link_page_test.dart",
+          "tokens_estimated": 4518,
+          "action": "create"
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/lib/features/order/presentation/order_link_strings.dart",
+          "tokens_estimated": 710,
+          "action": "create"
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/lib/features/order/presentation/order_link_page.dart",
+          "tokens_estimated": 3705,
+          "action": "create"
+        },
+        {
+          "file": "C:/Users/singh/AppData/Local/Temp/claude/s/395002762002/scratchpad/mutate.mjs",
+          "tokens_estimated": 1552,
+          "action": "create"
+        },
+        {
+          "file": "C:/Users/singh/AppData/Local/Temp/claude/s/395002762002/scratchpad/docs.mjs",
+          "tokens_estimated": 1878,
+          "action": "create"
+        }
+      ],
+      "totals": {
+        "input_tokens_estimated": 10844,
+        "output_tokens_estimated": 19559,
+        "reads_count": 22,
+        "writes_count": 11,
+        "repeated_reads_blocked": 0,
+        "anatomy_lookups": 2
+      }
+    },
+    {
+      "id": "session-2026-12-04-1520",
+      "started": "2026-12-04T09:50:38.141Z",
+      "ended": "2026-12-04T10:06:49.364Z",
+      "reads": [
+        {
+          "file": "d:/dev/menu_design/phase_plan/phase25_pre_order_link/11_prompts.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/dev/billing-cafe/phase_plan/phase25_pre_order_link/11_prompts.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/dev/billing-cafe/phase_plan/phase25_pre_order_link/00_README.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/dev/billing-cafe/phase_plan/phase25_pre_order_link/06_inc_C_customer_page_view.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/dev/billing-cafe/phase_plan/phase25_pre_order_link/03_edge_cases.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/dev/billing-cafe/phase_plan/phase25_pre_order_link/01_design.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/lib/features/order/data/order_link_repository.dart",
+          "tokens_estimated": 1976,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/lib/features/order/models/order_link_view.dart",
+          "tokens_estimated": 1536,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/lib/features/order/presentation/order_link_page.dart",
+          "tokens_estimated": 3458,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/lib/features/order/providers/recent_order_link.dart",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/lib/features/order/providers/order_link_provider.dart",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/lib/core/services/pos_app_check_service.dart",
+          "tokens_estimated": 2820,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/dev/billing-cafe/app/lib/logic/order_link_content.dart",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        }
+      ],
+      "writes": [
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/test/zz_review_probe_test.dart",
+          "tokens_estimated": 696,
+          "action": "create"
+        },
+        {
+          "file": "C:/Users/singh/AppData/Local/Temp/claude/s/140818801158/scratchpad/add_bugs.cjs",
+          "tokens_estimated": 326,
+          "action": "create"
+        }
+      ],
+      "totals": {
+        "input_tokens_estimated": 9790,
+        "output_tokens_estimated": 1022,
+        "reads_count": 13,
+        "writes_count": 2,
+        "repeated_reads_blocked": 0,
+        "anatomy_lookups": 4
+      }
+    },
+    {
+      "id": "session-2026-12-04-1520",
+      "started": "2026-12-04T09:50:38.141Z",
+      "ended": "2026-12-04T10:17:07.142Z",
+      "reads": [
+        {
+          "file": "d:/dev/menu_design/phase_plan/phase25_pre_order_link/11_prompts.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/dev/billing-cafe/phase_plan/phase25_pre_order_link/11_prompts.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/dev/billing-cafe/phase_plan/phase25_pre_order_link/00_README.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/dev/billing-cafe/phase_plan/phase25_pre_order_link/06_inc_C_customer_page_view.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/dev/billing-cafe/phase_plan/phase25_pre_order_link/03_edge_cases.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/dev/billing-cafe/phase_plan/phase25_pre_order_link/01_design.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/lib/features/order/data/order_link_repository.dart",
+          "tokens_estimated": 1976,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/lib/features/order/models/order_link_view.dart",
+          "tokens_estimated": 1536,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/lib/features/order/presentation/order_link_page.dart",
+          "tokens_estimated": 3458,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/lib/features/order/providers/recent_order_link.dart",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/lib/features/order/providers/order_link_provider.dart",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/lib/core/services/pos_app_check_service.dart",
+          "tokens_estimated": 2820,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "D:/dev/billing-cafe/app/lib/logic/order_link_content.dart",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/test/order_link_repository_test.dart",
+          "tokens_estimated": 2232,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/test/order_link_shortcut_test.dart",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        }
+      ],
+      "writes": [
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/test/zz_review_probe_test.dart",
+          "tokens_estimated": 696,
+          "action": "create"
+        },
+        {
+          "file": "C:/Users/singh/AppData/Local/Temp/claude/s/140818801158/scratchpad/add_bugs.cjs",
+          "tokens_estimated": 326,
+          "action": "create"
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/test/order_link_repository_test.dart",
+          "tokens_estimated": 48,
+          "action": "edit"
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/test/order_link_repository_test.dart",
+          "tokens_estimated": 13,
+          "action": "edit"
+        }
+      ],
+      "totals": {
+        "input_tokens_estimated": 12022,
+        "output_tokens_estimated": 1083,
+        "reads_count": 15,
+        "writes_count": 4,
+        "repeated_reads_blocked": 0,
+        "anatomy_lookups": 5
+      }
+    },
+    {
+      "id": "session-2026-12-04-1931",
+      "started": "2026-12-04T14:01:49.929Z",
+      "ended": "2026-12-04T20:24:00.055Z",
+      "reads": [
+        {
+          "file": "d:/dev/menu_design/phase_plan/phase25_pre_order_link/11_prompts.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/billing-cafe/phase_plan/phase25_pre_order_link/11_prompts.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/billing-cafe/phase_plan/phase25_pre_order_link/07_inc_D_addon_requests.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/billing-cafe/phase_plan/phase25_pre_order_link/00_overview.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/billing-cafe/phase_plan/phase25_pre_order_link/01_decisions.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/billing-cafe/phase_plan/phase25_pre_order_link/02_contract.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/billing-cafe/phase_plan/phase25_pre_order_link/03_edge_cases.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/billing-cafe/phase_plan/phase25_pre_order_link/00_README.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/billing-cafe/phase_plan/phase25_pre_order_link/01_design.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/billing-cafe/phase_plan/phase25_pre_order_link/06_inc_C_customer_page_view.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/lib/features/order/providers/order_link_provider.dart",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/lib/features/order/presentation/order_link_page.dart",
+          "tokens_estimated": 3458,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/lib/features/order/models/order_link_view.dart",
+          "tokens_estimated": 1536,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/lib/features/order/data/order_request_repository.dart",
+          "tokens_estimated": 6395,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/build/shots_d2/01_order_page_360.png",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/build/shots_d2/02_add_items_360.png",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/build/shots_d2/03_confirm_360.png",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/build/shots_d2/04_waiting_360.png",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/build/shots_d2/04_waiting_after_reload_360.png",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/build/shots_d2/05_counter_addon_card_1366.png",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/build/shots_d2/07_claimed_360.png",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/build/shots_d2/08_added_after_refresh_360.png",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/build/shots_d2/tmp_pos.png",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/build/shots_d2/13_add_items_1366.png",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/41ebeee4-437a-499f-91fb-7489c1b836b4/tasks/b3xx90l6i.output",
+          "tokens_estimated": 0,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        }
+      ],
+      "writes": [
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/lib/features/order/data/order_link_addon_repository.dart",
+          "tokens_estimated": 1457,
+          "action": "create"
+        }
+      ],
+      "totals": {
+        "input_tokens_estimated": 11389,
+        "output_tokens_estimated": 1457,
+        "reads_count": 25,
+        "writes_count": 1,
+        "repeated_reads_blocked": 1,
+        "anatomy_lookups": 3
+      }
+    },
+    {
+      "id": "session-2026-12-04-1931",
+      "started": "2026-12-04T14:01:49.929Z",
+      "ended": "2026-12-04T21:19:11.533Z",
+      "reads": [
+        {
+          "file": "d:/dev/menu_design/phase_plan/phase25_pre_order_link/11_prompts.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/billing-cafe/phase_plan/phase25_pre_order_link/11_prompts.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/billing-cafe/phase_plan/phase25_pre_order_link/07_inc_D_addon_requests.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/billing-cafe/phase_plan/phase25_pre_order_link/00_overview.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/billing-cafe/phase_plan/phase25_pre_order_link/01_decisions.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/billing-cafe/phase_plan/phase25_pre_order_link/02_contract.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/billing-cafe/phase_plan/phase25_pre_order_link/03_edge_cases.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/billing-cafe/phase_plan/phase25_pre_order_link/00_README.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/billing-cafe/phase_plan/phase25_pre_order_link/01_design.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/billing-cafe/phase_plan/phase25_pre_order_link/06_inc_C_customer_page_view.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/lib/features/order/providers/order_link_provider.dart",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/lib/features/order/presentation/order_link_page.dart",
+          "tokens_estimated": 3458,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/lib/features/order/models/order_link_view.dart",
+          "tokens_estimated": 1536,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/lib/features/order/data/order_request_repository.dart",
+          "tokens_estimated": 6395,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/build/shots_d2/01_order_page_360.png",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/build/shots_d2/02_add_items_360.png",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/build/shots_d2/03_confirm_360.png",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/build/shots_d2/04_waiting_360.png",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/build/shots_d2/04_waiting_after_reload_360.png",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/build/shots_d2/05_counter_addon_card_1366.png",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/build/shots_d2/07_claimed_360.png",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/build/shots_d2/08_added_after_refresh_360.png",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/build/shots_d2/tmp_pos.png",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/build/shots_d2/13_add_items_1366.png",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/41ebeee4-437a-499f-91fb-7489c1b836b4/tasks/b3xx90l6i.output",
+          "tokens_estimated": 0,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/41ebeee4-437a-499f-91fb-7489c1b836b4/tasks/be4h7td5a.output",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        }
+      ],
+      "writes": [
+        {
+          "file": "d:/dev/menu_design/cafe_countryside_menu/lib/features/order/data/order_link_addon_repository.dart",
+          "tokens_estimated": 1457,
+          "action": "create"
+        }
+      ],
+      "totals": {
+        "input_tokens_estimated": 11389,
+        "output_tokens_estimated": 1457,
+        "reads_count": 26,
+        "writes_count": 1,
+        "repeated_reads_blocked": 1,
+        "anatomy_lookups": 3
       }
     }
   ],

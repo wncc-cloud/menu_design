@@ -1670,3 +1670,31 @@
 | 13:27 | Session end: 10 writes across 9 files (clientlogs_rules_test.mjs, order_link_fixtures.dart, order_link_repository_test.dart, order_link_view.dart, order_link_repository.dart) | 21 reads | ~28525 tok |
 | 13:50 | Created C:/Users/singh/AppData/Local/Temp/claude/s/395002762002/scratchpad/docs.mjs | — | ~1752 |
 | 14:20 | Phase 25-pre C built, self-tested (browser + mutation), docs; not deployed | cafe_countryside_menu order link | 892 tests pass, rules 64/146/15 | ~200000 |
+| 13:50 | Session end: 11 writes across 10 files (clientlogs_rules_test.mjs, order_link_fixtures.dart, order_link_repository_test.dart, order_link_view.dart, order_link_repository.dart) | 22 reads | ~30403 tok |
+
+## Session: 2026-12-04 15:20
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-04 15:20
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 15:33 | Created cafe_countryside_menu/test/zz_review_probe_test.dart | — | ~650 |
+| 15:36 | Created C:/Users/singh/AppData/Local/Temp/claude/s/140818801158/scratchpad/add_bugs.cjs | — | ~304 |
+| 15:45 | Review of phase 25-pre increment C (79d7706..8782f56): 892/0, analyze 2 old infos, rules 64/146/15; 2 reproduced findings (bug-161, bug-162), no code changed | .wolf/buglog.json | waiting for owner approval | ~60k |
+| 15:36 | Session end: 2 writes across 2 files (zz_review_probe_test.dart, add_bugs.cjs) | 13 reads | ~10812 tok |
+| 15:38 | Edited cafe_countryside_menu/test/order_link_repository_test.dart | 1→5 lines | ~45 |
+| 15:38 | Edited cafe_countryside_menu/test/order_link_repository_test.dart | inline fix | ~12 |
+| 16:10 | Fixed review C findings (bug-161 OrderLink.ended source, bug-162 two-tab My order), tests first; not committed | client_log.dart, rules, recent_order_link.dart, tests, billing plan 01/06 | 895/0 | ~15k |
+| 15:47 | Session end: 4 writes across 3 files (zz_review_probe_test.dart, add_bugs.cjs, order_link_repository_test.dart) | 15 reads | ~13105 tok |
+
+## Session: 2026-12-04 19:31
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 00:55 | Created cafe_countryside_menu/lib/features/order/data/order_link_addon_repository.dart | — | ~1360 |
+| 01:54 | Session end: 1 writes across 1 files (order_link_addon_repository.dart) | 25 reads | ~12846 tok |
+| 02:49 | Session end: 1 writes across 1 files (order_link_addon_repository.dart) | 26 reads | ~12846 tok |
+| 02:30 | Phase 25-pre D2 (steps 11-14) built, self-tested (971 tests, rules 65/146/15, mutation, e2e browser both apps); not pushed/tagged/deployed | cafe_countryside_menu order link add-on; billing plan docs | done | ~400k |

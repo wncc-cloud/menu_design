@@ -2582,6 +2582,86 @@
       "related_bugs": [],
       "occurrences": 1,
       "last_seen": "2026-12-04"
+    },
+    {
+      "id": "bug-161",
+      "timestamp": "2026-12-04",
+      "error_message": "Review C: routine OrderLink.page WARNs fill all 3 anonymous Bug Log slots, so an unexpected ERROR in the same 30 minutes can be refused",
+      "file": "cafe_countryside_menu/lib/features/order/data/order_link_repository.dart",
+      "root_cause": "one bounded source for WARN and ERROR; slot = hash(message) % 3 and the message carries serverDate",
+      "fix": "link-ended warnings log to new source OrderLink.ended (app list + both rules files + rules test)",
+      "tags": [
+        "order-link",
+        "bug-logs",
+        "review"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-04"
+    },
+    {
+      "id": "bug-162",
+      "timestamp": "2026-12-04",
+      "error_message": "Review C: an old tab whose link ended removes the newer \"My order\" link saved by another tab",
+      "file": "cafe_countryside_menu/lib/features/order/providers/recent_order_link.dart",
+      "root_cause": "forget(onlyId) compares with in-memory state, not with what storage holds now",
+      "fix": "forget(onlyId) re-reads storage and keeps a different saved link",
+      "tags": [
+        "order-link",
+        "storage",
+        "review"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-04"
+    },
+    {
+      "id": "bug-163",
+      "timestamp": "2026-12-04T10:08:44.572Z",
+      "error_message": "Wrong reference: OrderLink should be source",
+      "file": "cafe_countryside_menu/test/order_link_repository_test.dart",
+      "root_cause": "Used \"OrderLink\" instead of \"source\"",
+      "fix": "Changed OrderLink → source",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-04T10:08:44.572Z"
+    },
+    {
+      "id": "bug-164",
+      "timestamp": "2026-12-05",
+      "error_message": "After Send the order link page did not show the new add-on request",
+      "file": "cafe_countryside_menu/lib/features/order/providers/order_link_add_page_provider.dart",
+      "root_cause": "the status provider stayed alive across the add page and link page, so it never re-read storage",
+      "fix": "invalidate orderLinkAddOnStatusProvider after every send",
+      "tags": [
+        "order-link",
+        "riverpod",
+        "d2"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-05"
+    },
+    {
+      "id": "bug-165",
+      "timestamp": "2026-12-05",
+      "error_message": "Blank screen after the confirm dialog Send was activated twice (semantics click)",
+      "file": "cafe_countryside_menu/lib/features/order/presentation/order_link_add_page.dart",
+      "root_cause": "the second activation popped the page under the closing dialog; touches are ignored then, the accessibility path is not",
+      "fix": "pop only while ModalRoute.isCurrent",
+      "tags": [
+        "order-link",
+        "dialog",
+        "d2"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-05"
     }
   ]
 }
