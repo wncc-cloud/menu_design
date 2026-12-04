@@ -66,10 +66,18 @@ String sanitiseAppUrl(Uri uri) {
   final segs = uri.pathSegments.where((s) => s.isNotEmpty).toList();
   final opaque = RegExp(r'^[A-Za-z0-9_-]{16,}$');
   for (var i = 0; i < segs.length; i++) {
-    if ((i > 0 && segs[i - 1] == 'order-status') || opaque.hasMatch(segs[i])) segs[i] = ':id';
+    final afterIdRoute = i > 0 && (segs[i - 1] == 'order-status' || (i == 1 && segs[0] == 'o'));
+    if (afterIdRoute || opaque.hasMatch(segs[i])) segs[i] = ':id';
   }
   return capUtf8('/${segs.join('/')}', 500);
 }
+
+/// A customer's order link is a secret (anyone who has it can read the order):
+/// wherever its path turns up in logged text, only 4 characters survive.
+String maskOrderLinkPaths(String text) => text.replaceAllMapped(
+      RegExp(r'(/o/|orderLinks/)([A-Za-z0-9_-]{5,})'),
+      (m) => '${m[1]}${m[2]!.substring(0, 4)}…',
+    );
 
 class ClientLogEntry {
   final String id;
@@ -230,8 +238,8 @@ class ClientLogRepository {
       final data = <String, dynamic>{
         'type': type,
         'source': cappedSource,
-        'message': capUtf8(message, 2000),
-        'stackTrace': stackTrace == null ? null : capUtf8(stackTrace, 4000),
+        'message': capUtf8(maskOrderLinkPaths(message), 2000),
+        'stackTrace': stackTrace == null ? null : capUtf8(maskOrderLinkPaths(stackTrace), 4000),
         'userId': user?.uid,
         'userEmail': user?.email == null ? null : capUtf8(user!.email!, 200),
         'userAgent': capUtf8(currentUserAgent(), 500),
@@ -242,7 +250,7 @@ class ClientLogRepository {
         'build': ?capBuildId(_buildId),
         if (errorCode != null) 'errorCode': capUtf8(errorCode, 100),
         if (type == 'ERROR')
-          if (app_log.Breadcrumbs.render(at: now) case final b?) 'breadcrumbs': capUtf8(b, 3000),
+          if (app_log.Breadcrumbs.render(at: now) case final b?) 'breadcrumbs': capUtf8(maskOrderLinkPaths(b), 3000),
       };
       final boundedId = boundedLogId(cappedSource, data['message'] as String, now);
       final firstId = user == null ? boundedId : randomId();

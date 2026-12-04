@@ -5,6 +5,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/time_format.dart';
 import '../models/order_link_view.dart';
@@ -17,6 +18,16 @@ const _paleGreen = Color(0xFFE8F5E9);
 const _amberFill = Color(0xFFFFF8E1);
 const _amberLine = Color(0xFFFFE082);
 const _amberText = Color(0xFF6D4C00);
+
+const orderLinkPath = '/o/:linkId';
+
+String orderLinkLocation(String linkId) => '/o/$linkId';
+
+/// A public route of its own: no sign-in, no admin guard.
+final orderLinkRoute = GoRoute(
+  path: orderLinkPath,
+  builder: (_, state) => OrderLinkPage(linkId: state.pathParameters['linkId']!),
+);
 
 class OrderLinkPage extends ConsumerWidget {
   final String linkId;

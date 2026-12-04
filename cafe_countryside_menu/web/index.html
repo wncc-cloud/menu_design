@@ -17,6 +17,19 @@
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
+  <!-- A customer's order link (/o/<id>) is private: never indexed, never passed
+       on as a referrer. firebase.json sets the same two as headers. Keep this
+       before anything that is fetched. -->
+  <script>
+    if (location.pathname.indexOf('/o/') === 0) {
+      [['robots', 'noindex'], ['referrer', 'no-referrer']].forEach(function (m) {
+        var el = document.createElement('meta');
+        el.name = m[0];
+        el.content = m[1];
+        document.head.appendChild(el);
+      });
+    }
+  </script>
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="Browse the menu for Why Not? Cafe Countryside.">
   <meta name="theme-color" content="#2E7D32">
