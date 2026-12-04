@@ -195,8 +195,8 @@ void main() {
       expect(list, isNotNull, reason: 'allow-list not found in boundedLogOk()');
       final inRules = RegExp(r"'([^']+)'").allMatches(list!.group(1)!).map((m) => m.group(1)!).toSet();
       expect(inRules, kCustomerLogSources);
-      expect(kCustomerLogSources, hasLength(20));
-      expect(kCustomerLogSources, containsAll(['OrderLink.page', 'OrderLink.addOn.create', 'OrderLink.addOn.status']));
+      expect(kCustomerLogSources, hasLength(21));
+      expect(kCustomerLogSources, containsAll(['OrderLink.page', 'OrderLink.ended', 'OrderLink.addOn.create', 'OrderLink.addOn.status']));
     });
 
     // phase25-pre N1: the e2e copy of the rules must accept the same sources.

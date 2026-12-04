@@ -56,6 +56,7 @@ const kCustomerLogSources = <String>{
   'LoginPage.signIn',
   'Popup.missingExtra',
   'OrderLink.page',
+  'OrderLink.ended',
   'OrderLink.addOn.create',
   'OrderLink.addOn.status',
 };

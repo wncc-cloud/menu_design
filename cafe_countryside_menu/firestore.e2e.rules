@@ -61,7 +61,7 @@ service cloud.firestore {
     //  * bounded path - anyone (incl. anonymous): id `<source>~<slot>~<bucket>`
     //    with source on a fixed allow-list, slot 0..2 and bucket = 30-minute
     //    number (current +-1). Create-only (update is false), so a second write
-    //    to the same id is refused. Hard cap: 20 x 3 x 48 = 2,880 docs per day,
+    //    to the same id is refused. Hard cap: 21 x 3 x 48 = 3,024 docs per day,
     //    however many requests are sent. No get()/exists() on this path.
     //
     // KILL SWITCH: replace the body of boundedLogOk() with `return false;` and
@@ -121,7 +121,7 @@ service cloud.firestore {
             'OrderRequest.fetchCafeOpen', 'OrderRequest.getRequest',
             'OrderStatus.poll', 'PosAppCheck.activate', 'PosAppCheck.getToken',
             'Menu.revalidate', 'MenuCache.read', 'LoginPage.signIn', 'Popup.missingExtra',
-            'OrderLink.page', 'OrderLink.addOn.create', 'OrderLink.addOn.status'
+            'OrderLink.page', 'OrderLink.ended', 'OrderLink.addOn.create', 'OrderLink.addOn.status'
           ]
         && parts[1] in ['0', '1', '2']
         && parts[2].matches('[0-9]{1,12}')

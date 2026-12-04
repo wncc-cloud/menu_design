@@ -94,6 +94,36 @@ void main() {
     expect(logs.map(logText).join(), isNot(contains(kLinkId)));
   });
 
+  // Review C finding 2: two tabs share one storage.
+  test('an old tab whose link ended keeps the newer link another tab saved', () {
+    final store = MemoryStore();
+    ProviderContainer tab() {
+      final c = ProviderContainer(overrides: [localStoreProvider.overrideWithValue(store)]);
+      addTearDown(c.dispose);
+      return c;
+    }
+
+    final oldTab = tab(), newTab = tab();
+    const other = 'ZzYyXx9876543210WwVvUu98';
+    oldTab.read(recentOrderLinkProvider.notifier).remember(kLinkId);
+    newTab.read(recentOrderLinkProvider.notifier).remember(other);
+    oldTab.read(recentOrderLinkProvider.notifier).forget(onlyId: kLinkId);
+    expect(store.read(recentOrderLinkKey), contains(other));
+    expect(oldTab.read(recentOrderLinkProvider)?.linkId, other);
+    expect(logs, isEmpty);
+  });
+
+  test('a link another tab saved is removed when it ends here', () {
+    final store = MemoryStore();
+    final c = ProviderContainer(overrides: [localStoreProvider.overrideWithValue(store)]);
+    addTearDown(c.dispose);
+    c.read(recentOrderLinkProvider.notifier).remember('ZzYyXx9876543210WwVvUu98');
+    store.write(recentOrderLinkKey, _saved(Duration.zero));
+    c.read(recentOrderLinkProvider.notifier).forget(onlyId: kLinkId);
+    expect(store.read(recentOrderLinkKey), isNull);
+    expect(c.read(recentOrderLinkProvider), isNull);
+  });
+
   testWidgets('narrow phone with very large text: no overflow', (tester) async {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1.0;

@@ -23,7 +23,7 @@ const SOURCES = [
   'FlutterError', 'PlatformDispatcher', 'runZonedGuarded', 'Checkout.submit', 'Checkout.appCheck',
   'Checkout.freshBusiness', 'Checkout.revalidateCart', 'OrderRequest.create', 'OrderRequest.fetchCafeOpen',
   'OrderRequest.getRequest', 'OrderStatus.poll', 'PosAppCheck.activate', 'PosAppCheck.getToken',
-  'Menu.revalidate', 'MenuCache.read', 'LoginPage.signIn', 'Popup.missingExtra', 'OrderLink.page', 'OrderLink.addOn.create', 'OrderLink.addOn.status',
+  'Menu.revalidate', 'MenuCache.read', 'LoginPage.signIn', 'Popup.missingExtra', 'OrderLink.page', 'OrderLink.ended', 'OrderLink.addOn.create', 'OrderLink.addOn.status',
 ];
 
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
@@ -112,7 +112,7 @@ async function main() {
     source: S('OrderStatus.poll'), errorCode: S('unavailable'), breadcrumbs: S('-1.0s [x] y'), build: S('abc1234+wip@2026-10-21T10:00'),
   })));
   // phase25-pre (P29): the customer order link's sources, anonymous.
-  for (const src of ['OrderLink.page', 'OrderLink.addOn.create', 'OrderLink.addOn.status']) {
+  for (const src of ['OrderLink.page', 'OrderLink.ended', 'OrderLink.addOn.create', 'OrderLink.addOn.status']) {
     expectOk(`${src} (anonymous)`, await createLog(ANON, bid(src, 0, b), logFields({ type: S('WARN'), source: S(src), appUrl: S('/o/:id') })));
   }
   for (const src of ['OrderLink', 'OrderLink.mirror', 'OrderLink.addOn']) {

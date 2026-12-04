@@ -84,7 +84,7 @@ class OrderLinkRepository {
   /// One read of the link. Throws a [LinkFailure] and nothing else.
   Future<OrderLinkView> fetchOrderLink(String linkId) async {
     if (!isUsableLinkId(linkId)) {
-      _warn(linkId, 'not a link id', 'check', 'length=${linkId.length}');
+      _warn(linkId, 'not a link id', 'check', 'length=${linkId.length}', source: orderLinkEndedSource);
       throw const LinkEnded();
     }
     final headers = await _headers(linkId);
@@ -120,7 +120,7 @@ class OrderLinkRepository {
       if (response.statusCode == 403 || response.statusCode == 404) {
         // Expected for an expired or stopped link. The status and message stay
         // in the log so a refusing rule or App Check can still be seen.
-        _warn(linkId, 'link ended', 'read', describeRestFailure(response));
+        _warn(linkId, 'link ended', 'read', describeRestFailure(response), source: orderLinkEndedSource);
         throw const LinkEnded();
       }
       _error(linkId, 'HTTP ${response.statusCode}', 'read', describeRestFailure(response), StackTrace.current);
@@ -170,9 +170,9 @@ class OrderLinkRepository {
       );
 
   void _warn(String linkId, String what, String step, String detail,
-      {Object? error, StackTrace? stack, int? orderNumber}) {
+      {Object? error, StackTrace? stack, int? orderNumber, String source = orderLinkPageSource}) {
     // `what` is a fixed phrase: the raw exception never reaches the log.
-    logClientWarn(orderLinkPageSource, what, stackTrace: stack, message: '$what [${_context(linkId, step, detail, orderNumber)}]');
+    logClientWarn(source, what, stackTrace: stack, message: '$what [${_context(linkId, step, detail, orderNumber)}]');
   }
 
   void _error(String linkId, String what, String step, String detail, StackTrace stack) {

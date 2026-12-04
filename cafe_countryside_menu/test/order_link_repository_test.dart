@@ -2,6 +2,7 @@
 // (03 C4, C5, U2, Z4, M9, T11) and what the model makes of it (money first).
 import 'dart:async';
 
+import 'package:cafe_countryside_menu/core/logging/client_log.dart';
 import 'package:cafe_countryside_menu/features/order/data/order_link_repository.dart';
 import 'package:cafe_countryside_menu/features/order/models/order_link_view.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -62,27 +63,31 @@ void main() {
 
   group('failures (each writes exactly one Bug Log, id masked)', () {
     Future<void> fails<T extends LinkFailure>(List<Object> script,
-        {required String type, required int requests, String id = kLinkId, Duration? timeout}) async {
+        {required String type,
+        required int requests,
+        String id = kLinkId,
+        Duration? timeout,
+        String source = 'OrderLink.page'}) async {
       final client = ScriptedClient(script);
       await expectLater(
           linkRepo(client, timeout: timeout ?? const Duration(seconds: 8)).fetchOrderLink(id), throwsA(isA<T>()));
       await _settle();
       expect(client.requests, hasLength(requests));
       expect(logs, hasLength(1), reason: logs.map(logText).join('\n---\n'));
-      expect(logs.single['source'], 'OrderLink.page');
+      expect(logs.single['source'], source);
       expect(logs.single['type'], type);
       expect(logText(logs.single), isNot(contains(id)));
       expect(logText(logs.single), isNot(contains('pos-key')));
     }
 
     test('403 (expired, stopped or unknown) -> LinkEnded, WARN, no retry', () async {
-      await fails<LinkEnded>([refusal(403)], type: 'WARN', requests: 1);
+      await fails<LinkEnded>([refusal(403)], type: 'WARN', requests: 1, source: 'OrderLink.ended');
       expect(logs.single['message'], contains('AbCd…'));
     });
 
     test('404 -> LinkEnded too: expired is never told apart from unknown', () async {
       await fails<LinkEnded>([refusal(404, 'NOT_FOUND', 'Document ".../orderLinks/$kLinkId" not found.')],
-          type: 'WARN', requests: 1);
+          type: 'WARN', requests: 1, source: 'OrderLink.ended');
     });
 
     test('network down twice -> one retry, then LinkOffline, WARN', () async {
@@ -115,11 +120,27 @@ void main() {
 
     test('an id that is not a link id never reaches the network', () async {
       await fails<LinkEnded>([linkReply('valid')],
-          type: 'WARN', requests: 0, id: '../customerOrderRequests/AbCdEf1234567890GhIj');
+          type: 'WARN', requests: 0, id: '../customerOrderRequests/AbCdEf1234567890GhIj', source: 'OrderLink.ended');
     });
 
     test('a link cut short in a message is still masked', () async {
-      await fails<LinkEnded>([linkReply('valid')], type: 'WARN', requests: 0, id: 'AbCdEf123456789');
+      await fails<LinkEnded>([linkReply('valid')], type: 'WARN', requests: 0, id: 'AbCdEf123456789', source: 'OrderLink.ended');
+    });
+
+    // Review C finding 1: anonymous Bug Logs have 3 ids per source and half
+    // hour, so routine "ended" reads must not share them with real errors.
+    test('any number of ended links leave the error log ids free', () async {
+      final ids = <String>[];
+      debugClientLogs = ClientLogRepository(gate: LogGate(), currentUser: () => null, setDoc: (id, data) async => ids.add(id));
+      for (var i = 10; i < 22; i++) {
+        await expectLater(linkRepo(ScriptedClient([refusal(403)])).fetchOrderLink('Ab${i}1234567890GhIjKlMn'),
+            throwsA(isA<LinkEnded>()));
+      }
+      await expectLater(
+          linkRepo(ScriptedClient([refusal(500, 'INTERNAL', 'boom')])).fetchOrderLink(kLinkId), throwsA(isA<LinkUnexpected>()));
+      await _settle();
+      expect(ids.last, startsWith('OrderLink.page~'));
+      expect(ids.take(ids.length - 1), everyElement(startsWith('OrderLink.ended~')));
     });
 
     test('a retry that works is shown and leaves one WARN', () async {

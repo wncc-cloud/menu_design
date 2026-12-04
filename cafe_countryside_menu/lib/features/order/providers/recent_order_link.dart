@@ -30,16 +30,22 @@ class RecentOrderLink {
 }
 
 class RecentOrderLinkNotifier extends Notifier<RecentOrderLink?> {
+  /// What storage holds now (another tab may have written it). Throws when it
+  /// cannot be read.
+  RecentOrderLink? _saved() {
+    final raw = ref.read(localStoreProvider).read(recentOrderLinkKey);
+    if (raw == null) return null;
+    final d = jsonDecode(raw);
+    if (d is! Map || d['id'] is! String || d['at'] is! int || !isUsableLinkId(d['id'] as String)) {
+      throw const FormatException('saved order link: wrong shape');
+    }
+    return RecentOrderLink(d['id'] as String, DateTime.fromMillisecondsSinceEpoch(d['at'] as int));
+  }
+
   @override
   RecentOrderLink? build() {
     try {
-      final raw = ref.read(localStoreProvider).read(recentOrderLinkKey);
-      if (raw == null) return null;
-      final d = jsonDecode(raw);
-      if (d is! Map || d['id'] is! String || d['at'] is! int || !isUsableLinkId(d['id'] as String)) {
-        throw const FormatException('saved order link: wrong shape');
-      }
-      return RecentOrderLink(d['id'] as String, DateTime.fromMillisecondsSinceEpoch(d['at'] as int));
+      return _saved();
     } catch (e, st) {
       // The saved text holds the id: log the kind of failure only.
       logClientWarn(orderLinkPageSource, 'saved order link unreadable', stackTrace: st, message: 'saved order link unreadable [step=storage ${e.runtimeType}]');
@@ -59,10 +65,21 @@ class RecentOrderLinkNotifier extends Notifier<RecentOrderLink?> {
     }
   }
 
-  /// Forgets the saved link; with [onlyId], only when that is the saved one.
+  /// Forgets the saved link; with [onlyId], never a different link, including
+  /// a newer one that another tab saved.
   void forget({String? onlyId}) {
     if (onlyId != null) {
-      if (state?.linkId != onlyId) return;
+      RecentOrderLink? saved;
+      try {
+        saved = _saved();
+      } catch (e, st) {
+        logClientWarn(orderLinkPageSource, 'saved order link unreadable', stackTrace: st, message: 'saved order link unreadable [step=forget ${e.runtimeType}]');
+        saved = state;
+      }
+      if (saved != null && saved.linkId != onlyId) {
+        state = saved;
+        return;
+      }
       state = null;
     }
     try {
