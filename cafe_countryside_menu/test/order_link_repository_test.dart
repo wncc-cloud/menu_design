@@ -118,6 +118,10 @@ void main() {
           type: 'WARN', requests: 0, id: '../customerOrderRequests/AbCdEf1234567890GhIj');
     });
 
+    test('a link cut short in a message is still masked', () async {
+      await fails<LinkEnded>([linkReply('valid')], type: 'WARN', requests: 0, id: 'AbCdEf123456789');
+    });
+
     test('a retry that works is shown and leaves one WARN', () async {
       final client = ScriptedClient([http.ClientException('Load failed'), linkReply('valid')]);
       expect((await linkRepo(client).fetchOrderLink(kLinkId)).orderNumber, 105);
