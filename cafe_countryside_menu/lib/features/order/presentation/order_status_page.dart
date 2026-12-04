@@ -319,7 +319,7 @@ class _OrderStatusPageState extends ConsumerState<OrderStatusPage> {
             if (_orderLinkId != null) ...[
               FilledButton.icon(
                 key: const Key('see-my-order'),
-                onPressed: () => context.push(orderLinkLocation(_orderLinkId!)),
+                onPressed: () => context.go(orderLinkLocation(_orderLinkId!)),
                 style: FilledButton.styleFrom(
                   backgroundColor: const Color(0xFF1B5E20),
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),

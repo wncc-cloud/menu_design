@@ -297,10 +297,10 @@ class _Line extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(flex: 3, child: Text('${line.name} × ${line.qty}', style: struck)),
+              Expanded(child: Text('${line.name} × ${line.qty}', style: struck)),
               if (showPrice) ...[
                 const SizedBox(width: 8),
-                Flexible(child: Text(formatPaise(line.linePaise), textAlign: TextAlign.end, style: struck)),
+                _Money(formatPaise(line.linePaise), style: struck),
               ],
             ],
           ),
@@ -332,11 +332,30 @@ class _Amount extends StatelessWidget {
         children: [
           Expanded(child: _Both(label, style: style)),
           const SizedBox(width: 8),
-          Flexible(child: Text(amount, key: amountKey, textAlign: TextAlign.end, style: style)),
+          _Money(amount, textKey: amountKey, style: style),
         ],
       ),
     );
   }
+}
+
+/// An amount at the right edge: its own width, shrunk rather than wrapped when
+/// the text is very large.
+class _Money extends StatelessWidget {
+  final String amount;
+  final Key? textKey;
+  final TextStyle style;
+  const _Money(this.amount, {this.textKey, required this.style});
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 130),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerRight,
+          child: Text(amount, key: textKey, style: style),
+        ),
+      );
 }
 
 class _Note extends StatelessWidget {

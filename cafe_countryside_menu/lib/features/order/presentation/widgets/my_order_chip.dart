@@ -28,7 +28,7 @@ class MyOrderChip extends ConsumerWidget {
           labelStyle: const TextStyle(color: Color(0xFF1B5E20), fontWeight: FontWeight.bold, fontSize: 13),
           backgroundColor: const Color(0xFFE8F5E9),
           side: const BorderSide(color: Color(0xFFA5D6A7)),
-          onPressed: () => context.push(orderLinkLocation(saved.linkId)),
+          onPressed: () => context.go(orderLinkLocation(saved.linkId)),
         ),
       ),
     );
