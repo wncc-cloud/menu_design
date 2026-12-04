@@ -18,6 +18,7 @@ import '../models/order_link_view.dart';
 import 'order_link_addon_cart.dart';
 import 'order_link_addon_repository_provider.dart';
 import 'order_link_addon_sender.dart';
+import 'order_link_addon_status.dart';
 import 'order_link_provider.dart';
 
 /// A fresh read of the published menu (never the saved copy).
@@ -155,6 +156,9 @@ class OrderLinkAddPageController extends Notifier<AddPageState> {
     }
     if (cart.length > view.addOnMaxLines) return const AddSubmitProblem(AddOnProblem.tooManyLines);
     final problem = await ref.read(orderLinkAddOnSenderProvider).send(linkId, view, cart);
+    // The status block may already be on screen (or kept from the order page):
+    // it has to see what this send saved.
+    ref.invalidate(orderLinkAddOnStatusProvider(linkId));
     if (problem != null) {
       if (ref.mounted && problem == AddOnProblem.ended) state = AddPageState(AddPagePhase.ended, view: view);
       return AddSubmitProblem(problem);

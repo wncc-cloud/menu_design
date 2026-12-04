@@ -50,6 +50,7 @@ late MemoryStore local, session;
 late RecordingSender sender;
 late List<ItemModel> menu;
 late GoRouter router;
+late ProviderContainer app;
 
 Future<ProviderContainer> pump(WidgetTester tester,
     {String? at, Size size = const Size(480, 1800), double scale = 1, bool realSender = false}) async {
@@ -57,7 +58,7 @@ Future<ProviderContainer> pump(WidgetTester tester,
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
   router = GoRouter(initialLocation: at ?? orderLinkAddLocation(kLinkId), routes: [orderLinkRoute, orderLinkAddRoute]);
-  final c = ProviderContainer(overrides: [
+  final c = app = ProviderContainer(overrides: [
     orderLinkRepositoryProvider.overrideWithValue(linkRepoFor(counter)),
     orderLinkAddOnRepositoryProvider.overrideWithValue(addOnRepo(counter)),
     localStoreProvider.overrideWithValue(local),
@@ -94,9 +95,9 @@ bool enabled(WidgetTester tester, String key) {
   return w is IconButton ? w.onPressed != null : (w as ButtonStyleButton).onPressed != null;
 }
 
-/// Leaves the page so no cooldown or poll timer outlives the test.
+/// Leaves the page, the app stays: no cooldown or poll timer may outlive it.
 Future<void> leave(WidgetTester tester) async {
-  await tester.pumpWidget(const SizedBox());
+  await tester.pumpWidget(UncontrolledProviderScope(container: app, child: const SizedBox()));
   await tester.pump(const Duration(seconds: 5));
 }
 
@@ -389,6 +390,21 @@ void main() {
       expect(counter.requests, hasLength(1));
       expect(AddOnRecordStore(local, kLinkId).read().single.status, AddOnStatus.waiting);
       expect(session.read(addOnCartKey(kLinkId)), isNull, reason: 'sent items are not offered again');
+      await leave(tester);
+    });
+
+    testWidgets('the whole trip: order page -> Add items -> Send -> back on the order, which shows it waiting',
+        (tester) async {
+      await pump(tester, at: orderLinkLocation(kLinkId), realSender: true);
+      for (var n = 1; n <= 2; n++) {
+        await tester.ensureVisible(find.byKey(const Key('link-add-items')));
+        await tap(tester, 'link-add-items');
+        await tap(tester, n == 1 ? 'addon-plus-tea' : 'addon-plus-water');
+        await send(tester);
+        expect(router.state.uri.path, '/o/$kLinkId');
+        expect(find.byKey(Key('addon-status-$n')), findsOneWidget, reason: 'request $n');
+      }
+      expect(find.textContaining('Waiting for the cashier'), findsNWidgets(2));
       await leave(tester);
     });
 
