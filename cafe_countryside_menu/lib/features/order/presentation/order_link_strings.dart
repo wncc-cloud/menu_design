@@ -39,3 +39,39 @@ LinkText linkUpdated(String time) => LinkText('आख़िरी अपडे�
 LinkText linkEndsAt(String time) => LinkText('यह लिंक $time पर बंद होगा', 'Ends at $time');
 LinkText linkRefreshFailed(String time) =>
     LinkText('रीफ़्रेश नहीं हो सका। नीचे $time की जानकारी है।', 'Could not refresh. This is what we had at $time.');
+
+// ── Adding items from the link (phase25-pre D2) ─────────────────────────────
+const kLinkAddItems = LinkText('और आइटम जोड़ें', 'Add items');
+const kLinkCafeClosed = LinkText('कैफ़े अभी बंद है', 'The café is closed');
+const kAddTitle = LinkText('आइटम जोड़ें', 'Add items');
+const kAddPrices = LinkText('दाम कैफ़े तय करता है।', 'Prices are confirmed by the café.');
+const kAddSearch = LinkText('आइटम खोजें', 'Search items');
+const kAddUnavailable = LinkText('अभी उपलब्ध नहीं', 'Not available now');
+const kAddSend = LinkText('काउंटर पर भेजें', 'Send to the counter');
+const kAddSending = LinkText('भेज रहे हैं…', 'Sending…');
+const kAddConfirmTitle = LinkText('यह भेजें?', 'Send these items?');
+const kAddBack = LinkText('वापस', 'Back');
+const kAddSendNow = LinkText('भेजें', 'Send');
+const kAddChangedTitle = LinkText('आपके आइटम बदल गए हैं', 'Your items have changed');
+const kAddChangedKeep = LinkText('नए दाम के साथ भेजें', 'Send with these changes');
+const kAddNotAvailable = LinkText('अभी आइटम जोड़ना उपलब्ध नहीं है। काउंटर पर पूछें।',
+    'Adding items is not available right now. Please ask at the counter.');
+const kAddCapReached = LinkText('इस लिंक से और रिक्वेस्ट नहीं भेजी जा सकती। काउंटर पर ऑर्डर करें।',
+    "This link can't take more requests. Please order at the counter.");
+const kAddOffline = LinkText('भेजना पक्का नहीं हुआ। इंटरनेट जाँचें और फिर भेजें: यह दो बार नहीं जाएगा।',
+    'We could not confirm it was sent. Check your internet and press Send again: it will not be sent twice.');
+const kAddFailed = LinkText('अभी भेज नहीं पाए। फिर कोशिश करें या काउंटर पर पूछें।',
+    "We couldn't send this right now. Try again, or ask at the counter.");
+const kAddEarlierLanded = LinkText('आपकी पिछली रिक्वेस्ट कैफ़े तक पहुँच गई थी। पहले उसे देखें, फिर ज़रूरत हो तो भेजें।',
+    'Your earlier request did reach the café. Check it first, then press Send again if you still need this.');
+const kAddNothingLeft = LinkText('चुने हुए आइटम अब उपलब्ध नहीं हैं।', 'The items you chose are no longer available.');
+const kAddMenuFailed = LinkText('मेन्यू नहीं खुल सका। फिर कोशिश करें।', "We couldn't open the menu. Try again.");
+
+LinkText addIntro(int orderNumber) => LinkText(
+    'ऑर्डर #$orderNumber में जुड़ेगा, भुगतान काउंटर पर', 'Added to order #$orderNumber, paid at the counter');
+LinkText addLineCap(int max) =>
+    LinkText('एक बार में ज़्यादा से ज़्यादा $max अलग आइटम', 'Up to $max different items in one request');
+LinkText addCount(int count, String amount) =>
+    LinkText('$count आइटम · $amount', '$count ${count == 1 ? 'item' : 'items'} · $amount');
+LinkText addPriceNow(String name, String from, String to) => LinkText('$name: $from → $to', '$name is now $to (was $from)');
+LinkText addGone(String name) => LinkText('$name अब उपलब्ध नहीं', '$name is no longer available');

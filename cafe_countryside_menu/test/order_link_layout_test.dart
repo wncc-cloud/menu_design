@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/order_link_addon_fixtures.dart';
 import 'support/order_link_fixtures.dart';
 
 void main() {
@@ -22,6 +23,7 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: [
         orderLinkRepositoryProvider.overrideWithValue(linkRepo(ScriptedClient([linkReply('discount')]))),
+        cafeOverride(),
         localStoreProvider.overrideWithValue(MemoryStore()),
       ],
       child: const MaterialApp(home: OrderLinkPage(linkId: kLinkId)),

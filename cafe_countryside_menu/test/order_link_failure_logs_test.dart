@@ -10,6 +10,7 @@ import 'package:cafe_countryside_menu/features/order/providers/recent_order_link
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/order_link_addon_fixtures.dart';
 import 'support/order_link_fixtures.dart';
 
 class _Store extends MemoryStore {
@@ -37,6 +38,7 @@ void main() {
     final c = ProviderContainer(overrides: [
       localStoreProvider.overrideWithValue(store),
       if (repo != null) orderLinkRepositoryProvider.overrideWithValue(repo),
+      cafeOverride(),
     ]);
     addTearDown(c.dispose);
     return c;

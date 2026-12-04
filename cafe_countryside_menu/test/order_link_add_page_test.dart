@@ -1,0 +1,340 @@
+// phase25-pre D2 step 11 (03 C3, A1, A6, D6, D7, T6, T7, Y3): the "Add items"
+// button and page. The menu cart is never touched.
+import 'package:cafe_countryside_menu/core/services/browser_storage.dart';
+import 'package:cafe_countryside_menu/core/services/pos_app_check_service.dart';
+import 'package:cafe_countryside_menu/core/services/storage_providers.dart';
+import 'package:cafe_countryside_menu/features/menu/models/item_model.dart';
+import 'package:cafe_countryside_menu/features/menu/models/menu_snapshot_model.dart';
+import 'package:cafe_countryside_menu/features/menu/models/section_model.dart';
+import 'package:cafe_countryside_menu/features/order/models/cart_line.dart';
+import 'package:cafe_countryside_menu/features/order/presentation/order_link_add_page.dart';
+import 'package:cafe_countryside_menu/features/order/presentation/order_link_page.dart';
+import 'package:cafe_countryside_menu/features/order/providers/cart_provider.dart';
+import 'package:cafe_countryside_menu/features/order/providers/order_link_add_page_provider.dart';
+import 'package:cafe_countryside_menu/features/order/providers/order_link_addon_cart.dart';
+import 'package:cafe_countryside_menu/features/order/providers/order_link_addon_repository_provider.dart';
+import 'package:cafe_countryside_menu/features/order/providers/order_link_addon_sender.dart';
+import 'package:cafe_countryside_menu/features/order/providers/order_link_provider.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+
+import 'support/order_link_addon_fixtures.dart';
+import 'support/order_link_fixtures.dart';
+
+const tea = ItemModel(id: 'tea', sectionId: 's1', name: 'Masala Chai', price: 70);
+const water = ItemModel(id: 'water', sectionId: 's1', name: 'Water', price: 20, requiresKitchen: false);
+const soup = ItemModel(id: 'soup', sectionId: 's1', name: 'Soup', price: 90, available: false);
+const fries = ItemModel(id: 'fries', sectionId: 's1', name: 'Fries', price: 150);
+
+MenuSnapshotModel menuOf(List<ItemModel> items) => MenuSnapshotModel(
+    sections: const [SectionModel(id: 's1', name: 'Snacks', sortOrder: 0)], items: items);
+
+class RecordingSender implements OrderLinkAddOnSender {
+  final List<List<OrderCartLine>> sent = [];
+  AddOnProblem? answer;
+
+  @override
+  Future<AddOnProblem?> send(String linkId, view, List<OrderCartLine> lines) async {
+    sent.add(lines);
+    return answer;
+  }
+}
+
+late FakeCounter counter;
+late MemoryStore local, session;
+late RecordingSender sender;
+late List<ItemModel> menu;
+late GoRouter router;
+
+Future<ProviderContainer> pump(WidgetTester tester, {String? at, Size size = const Size(480, 1800), double scale = 1}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+  router = GoRouter(initialLocation: at ?? orderLinkAddLocation(kLinkId), routes: [orderLinkRoute, orderLinkAddRoute]);
+  final c = ProviderContainer(overrides: [
+    orderLinkRepositoryProvider.overrideWithValue(linkRepoFor(counter)),
+    orderLinkAddOnRepositoryProvider.overrideWithValue(addOnRepo(counter)),
+    localStoreProvider.overrideWithValue(local),
+    sessionStoreProvider.overrideWithValue(session),
+    orderLinkAddOnSenderProvider.overrideWithValue(sender),
+    addOnMenuFetchProvider.overrideWithValue(() async => menuOf(menu)),
+  ]);
+  addTearDown(c.dispose);
+  await tester.pumpWidget(UncontrolledProviderScope(
+    container: c,
+    child: MaterialApp.router(
+      routerConfig: router,
+      builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)), child: child!),
+    ),
+  ));
+  await settle(tester);
+  return c;
+}
+
+Future<void> settle(WidgetTester tester) async {
+  for (var i = 0; i < 8; i++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}
+
+Future<void> tap(WidgetTester tester, String key) async {
+  await tester.tap(find.byKey(Key(key)));
+  await settle(tester);
+}
+
+bool enabled(WidgetTester tester, String key) {
+  final w = tester.widget(find.byKey(Key(key)));
+  return w is IconButton ? w.onPressed != null : (w as ButtonStyleButton).onPressed != null;
+}
+
+/// Leaves the page so no cooldown or poll timer outlives the test.
+Future<void> leave(WidgetTester tester) async {
+  await tester.pumpWidget(const SizedBox());
+  await tester.pump(const Duration(seconds: 5));
+}
+
+Map<String, Object> boolField(bool v) => {'booleanValue': v};
+Map<String, Object> intField(int v) => {'integerValue': '$v'};
+
+void main() {
+  final logs = captureBugLogs();
+  setUp(() {
+    counter = FakeCounter();
+    local = MemoryStore();
+    session = MemoryStore();
+    sender = RecordingSender();
+    menu = [tea, water, soup, fries];
+  });
+
+  group('the button on the order page', () {
+    testWidgets('page_closed_shows_add_items: a paid, delivered, closed order still offers it', (tester) async {
+      counter.link = 'closed';
+      await pump(tester, at: orderLinkLocation(kLinkId));
+      expect(find.byKey(const Key('link-closed')), findsOneWidget);
+      expect(find.byKey(const Key('link-add-items')), findsOneWidget);
+      expect(counter.count('GET link'), 1);
+      expect(counter.count('GET cafe'), 1);
+      await tap(tester, 'link-add-items');
+      expect(find.byKey(const Key('addon-menu')), findsOneWidget);
+      expect(router.state.uri.path, '/o/$kLinkId/add');
+      await leave(tester);
+    });
+
+    testWidgets('addon_hidden_when_cafe_closed: no button, "The café is closed"', (tester) async {
+      counter.cafeOpen = false;
+      await pump(tester, at: orderLinkLocation(kLinkId));
+      expect(find.byKey(const Key('link-add-items')), findsNothing);
+      expect(find.byKey(const Key('link-cafe-closed')), findsOneWidget);
+      expect(find.textContaining('The café is closed'), findsOneWidget);
+      await leave(tester);
+    });
+
+    testWidgets('café status unknown counts as open', (tester) async {
+      counter.cafeOpen = null;
+      await pump(tester, at: orderLinkLocation(kLinkId));
+      expect(find.byKey(const Key('link-add-items')), findsOneWidget);
+      expect(logs, isEmpty);
+      await leave(tester);
+    });
+
+    testWidgets('add-ons off for this order: no button and the café status is not read', (tester) async {
+      counter.linkChanges = {'addOnsAllowed': boolField(false)};
+      await pump(tester, at: orderLinkLocation(kLinkId));
+      expect(find.byKey(const Key('link-add-items')), findsNothing);
+      expect(find.byKey(const Key('link-cafe-closed')), findsNothing);
+      expect(counter.count('GET cafe'), 0);
+      await leave(tester);
+    });
+
+    testWidgets('Refresh reads the link and the café once more; a café that closed hides the button', (tester) async {
+      await pump(tester, at: orderLinkLocation(kLinkId));
+      counter.cafeOpen = false;
+      await tester.ensureVisible(find.byKey(const Key('link-refresh')));
+      await tap(tester, 'link-refresh');
+      expect(counter.count('GET link'), 2);
+      expect(counter.count('GET cafe'), 2);
+      expect(find.byKey(const Key('link-add-items')), findsNothing);
+      expect(find.byKey(const Key('link-cafe-closed')), findsOneWidget);
+      await leave(tester);
+    });
+  });
+
+  group('the add items page', () {
+    testWidgets('says which order, how it is paid and who confirms prices', (tester) async {
+      await pump(tester);
+      expect(find.textContaining('Added to order #105, paid at the counter'), findsOneWidget);
+      expect(find.textContaining('Prices are confirmed by the café'), findsOneWidget);
+      expect(find.text('Masala Chai'), findsOneWidget);
+      expect(counter.count('GET link'), 1);
+      expect(counter.count('GET cafe'), 1);
+      await leave(tester);
+    });
+
+    testWidgets('addon_hidden_when_cafe_closed: opened directly while closed, nothing can be chosen', (tester) async {
+      counter.cafeOpen = false;
+      await pump(tester);
+      expect(find.byKey(const Key('addon-cafe-closed')), findsOneWidget);
+      expect(find.byKey(const Key('addon-menu')), findsNothing);
+      expect(find.byKey(const Key('addon-send')), findsNothing);
+      await leave(tester);
+    });
+
+    testWidgets('add-ons off, link ended and no internet each have their own screen', (tester) async {
+      counter.linkChanges = {'addOnsAllowed': boolField(false)};
+      await pump(tester);
+      expect(find.byKey(const Key('addon-not-available')), findsOneWidget);
+      await leave(tester);
+      counter = FakeCounter(link: null);
+      await pump(tester);
+      expect(find.byKey(const Key('addon-ended')), findsOneWidget);
+      await leave(tester);
+      counter = FakeCounter()..offline = true;
+      await pump(tester);
+      expect(find.byKey(const Key('addon-offline')), findsOneWidget);
+      counter.offline = false;
+      await tap(tester, 'addon-retry');
+      expect(find.byKey(const Key('addon-menu')), findsOneWidget);
+      await leave(tester);
+    });
+
+    testWidgets('addon_cart_isolated_from_menu_cart: both carts keep to themselves', (tester) async {
+      session.write('cart', 'x');
+      final c = await pump(tester);
+      c.listen(cartProvider, (_, _) {});
+      c.read(cartProvider.notifier).addItem(fries);
+      final menuCart = session.read('cart');
+      await tap(tester, 'addon-plus-tea');
+      await tap(tester, 'addon-plus-tea');
+      await tap(tester, 'addon-plus-water');
+      expect(c.read(cartProvider).map((l) => '${l.menuItemId}x${l.quantity}'), ['friesx1']);
+      expect(c.read(orderLinkAddOnCartProvider(kLinkId)).map((l) => '${l.menuItemId}x${l.quantity}'),
+          ['teax2', 'waterx1']);
+      expect(find.byKey(const Key('addon-qty-fries')), findsNothing);
+      await tap(tester, 'addon-send');
+      await tap(tester, 'addon-confirm-send');
+      expect(sender.sent.single.map((l) => l.menuItemId), ['tea', 'water']);
+      expect(c.read(orderLinkAddOnCartProvider(kLinkId)), isEmpty);
+      expect(session.read('cart'), menuCart);
+      await leave(tester);
+    });
+
+    testWidgets('the chosen items survive a reload of the tab', (tester) async {
+      await pump(tester);
+      await tap(tester, 'addon-plus-tea');
+      await leave(tester);
+      await pump(tester);
+      expect(find.byKey(const Key('addon-qty-tea')), findsOneWidget);
+      await leave(tester);
+    });
+
+    testWidgets('addon_unavailable_item: shown, never selectable', (tester) async {
+      await pump(tester);
+      expect(find.textContaining('Not available now'), findsOneWidget);
+      expect(enabled(tester, 'addon-plus-soup'), isFalse);
+      await leave(tester);
+    });
+
+    testWidgets('addon_line_cap: no more different items than the link allows; quantity still grows', (tester) async {
+      counter.linkChanges = {'addOnMaxLines': intField(2)};
+      final c = await pump(tester);
+      await tap(tester, 'addon-plus-tea');
+      await tap(tester, 'addon-plus-water');
+      expect(enabled(tester, 'addon-plus-fries'), isFalse);
+      expect(enabled(tester, 'addon-plus-tea'), isTrue);
+      expect(find.textContaining('Up to 2 different items'), findsOneWidget);
+      expect(c.read(orderLinkAddOnCartProvider(kLinkId).notifier).add(fries, maxLines: 2), isFalse);
+      await leave(tester);
+    });
+
+    testWidgets('addon_line_cap: a longer saved list is refused at Send', (tester) async {
+      counter.linkChanges = {'addOnMaxLines': intField(1)};
+      final c = await pump(tester);
+      c.read(orderLinkAddOnCartProvider(kLinkId).notifier).replaceAll(
+          [OrderCartLine.fromItem(tea), OrderCartLine.fromItem(water)]);
+      await settle(tester);
+      await tap(tester, 'addon-send');
+      await tap(tester, 'addon-confirm-send');
+      expect(sender.sent, isEmpty);
+      expect(find.byKey(const Key('addon-problem')), findsOneWidget);
+      await leave(tester);
+    });
+
+    testWidgets('addon_revalidates_menu: a new price is shown and asked about before sending', (tester) async {
+      await pump(tester);
+      await tap(tester, 'addon-plus-tea');
+      await tap(tester, 'addon-plus-fries');
+      menu = [const ItemModel(id: 'tea', sectionId: 's1', name: 'Masala Chai', price: 80), water, soup,
+        const ItemModel(id: 'fries', sectionId: 's1', name: 'Fries', price: 150, available: false)];
+      await tap(tester, 'addon-send');
+      await tap(tester, 'addon-confirm-send');
+      expect(find.byKey(const Key('addon-changed')), findsOneWidget);
+      expect(find.textContaining('Masala Chai is now ₹80 (was ₹70)'), findsOneWidget);
+      expect(find.textContaining('Fries is no longer available'), findsOneWidget);
+      expect(sender.sent, isEmpty);
+      await tap(tester, 'addon-confirm-send');
+      expect(sender.sent.single.map((l) => '${l.menuItemId}@${l.unitPricePaise}'), ['tea@8000']);
+      await leave(tester);
+    });
+
+    testWidgets('addon_revalidates_menu: saying Back sends nothing; nothing left says so', (tester) async {
+      await pump(tester);
+      await tap(tester, 'addon-plus-tea');
+      menu = [water];
+      await tap(tester, 'addon-send');
+      await tap(tester, 'addon-confirm-send');
+      expect(find.textContaining('The items you chose are no longer available'), findsOneWidget);
+      expect(sender.sent, isEmpty);
+      await leave(tester);
+    });
+
+    testWidgets('café closed between opening and Send: nothing is sent', (tester) async {
+      await pump(tester);
+      await tap(tester, 'addon-plus-tea');
+      counter.cafeOpen = false;
+      await tap(tester, 'addon-send');
+      await tap(tester, 'addon-confirm-send');
+      expect(sender.sent, isEmpty);
+      expect(find.byKey(const Key('addon-cafe-closed')), findsOneWidget);
+      await leave(tester);
+    });
+
+    testWidgets('a problem keeps the chosen items', (tester) async {
+      sender.answer = AddOnProblem.offline;
+      final c = await pump(tester);
+      await tap(tester, 'addon-plus-tea');
+      await tap(tester, 'addon-send');
+      await tap(tester, 'addon-confirm-send');
+      expect(find.textContaining('it will not be sent twice'), findsOneWidget);
+      expect(c.read(orderLinkAddOnCartProvider(kLinkId)), hasLength(1));
+      expect(router.state.uri.path, '/o/$kLinkId/add');
+      await leave(tester);
+    });
+
+    testWidgets('narrow phone with large text: no overflow, with items and a problem shown', (tester) async {
+      sender.answer = AddOnProblem.capReached;
+      await pump(tester, size: const Size(320, 640), scale: 1.6);
+      await tester.scrollUntilVisible(find.byKey(const Key('addon-plus-tea')), 80,
+          scrollable: find.descendant(of: find.byKey(const Key('addon-menu')), matching: find.byType(Scrollable)).first);
+      await tester.ensureVisible(find.byKey(const Key('addon-plus-tea')));
+      await settle(tester);
+      await tap(tester, 'addon-plus-tea');
+      await tap(tester, 'addon-send');
+      await tap(tester, 'addon-confirm-send');
+      expect(tester.takeException(), isNull);
+      await leave(tester);
+    });
+  });
+
+  test('an /o/ tab never started App Check, so asking for a token is silent', () async {
+    PosAppCheckService.debugReset();
+    await PosAppCheckService.activateForStartUrl(Uri.parse('https://x/o/$kLinkId/add'));
+    expect(PosAppCheckService.isOrderLinkUrl(Uri.parse('https://x/o/$kLinkId/add')), isTrue);
+    expect(await PosAppCheckService.getToken(), isNull);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(logs, isEmpty);
+    PosAppCheckService.debugReset();
+  });
+}

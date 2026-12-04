@@ -23,6 +23,10 @@ const orderLinkPath = '/o/:linkId';
 
 String orderLinkLocation(String linkId) => '/o/$linkId';
 
+const orderLinkAddPath = '/o/:linkId/add';
+
+String orderLinkAddLocation(String linkId) => '/o/$linkId/add';
+
 /// A public route of its own: no sign-in, no admin guard.
 final orderLinkRoute = GoRoute(
   path: orderLinkPath,
@@ -41,7 +45,8 @@ class OrderLinkPage extends ConsumerWidget {
 
     final Widget body = switch (state.phase) {
       LinkPhase.loading => const _Message(spinner: true, text: kLinkLoading),
-      LinkPhase.loaded => _OrderBody(state: state, onRefresh: refresh),
+      LinkPhase.loaded => _OrderBody(
+          state: state, onRefresh: refresh, onAddItems: () => context.go(orderLinkAddLocation(linkId))),
       LinkPhase.ended => const _Message(key: Key('link-ended'), icon: Icons.link_off, text: kLinkEndedText),
       LinkPhase.offline => _Message(
           key: const Key('link-offline'),
@@ -80,12 +85,12 @@ class OrderLinkPage extends ConsumerWidget {
 }
 
 /// Hindi, with the English under it.
-class _Both extends StatelessWidget {
+class LinkBoth extends StatelessWidget {
   final LinkText text;
   final TextStyle style;
   final TextAlign align;
 
-  const _Both(this.text, {this.style = const TextStyle(fontSize: 15), this.align = TextAlign.start});
+  const LinkBoth(this.text, {super.key, this.style = const TextStyle(fontSize: 15), this.align = TextAlign.start});
 
   @override
   Widget build(BuildContext context) {
@@ -126,14 +131,14 @@ class _Message extends StatelessWidget {
           children: [
             if (spinner) const CircularProgressIndicator() else Icon(icon, size: 56, color: Colors.grey[600]),
             const SizedBox(height: 16),
-            _Both(text, align: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            LinkBoth(text, align: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
             if (showRetry) ...[
               const SizedBox(height: 24),
               FilledButton(
                 onPressed: onRetry,
                 style: FilledButton.styleFrom(
                     backgroundColor: _green, padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12)),
-                child: const _Both(kLinkTryAgain,
+                child: const LinkBoth(kLinkTryAgain,
                     align: TextAlign.center, style: TextStyle(fontSize: 15, color: Colors.white, fontWeight: FontWeight.bold)),
               ),
             ],
@@ -147,8 +152,9 @@ class _Message extends StatelessWidget {
 class _OrderBody extends StatelessWidget {
   final OrderLinkState state;
   final VoidCallback onRefresh;
+  final VoidCallback onAddItems;
 
-  const _OrderBody({required this.state, required this.onRefresh});
+  const _OrderBody({required this.state, required this.onRefresh, required this.onAddItems});
 
   @override
   Widget build(BuildContext context) {
@@ -171,7 +177,7 @@ class _OrderBody extends StatelessWidget {
             key: const Key('link-closed'),
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(color: _green, borderRadius: BorderRadius.circular(10)),
-            child: const _Both(kLinkOrderComplete,
+            child: const LinkBoth(kLinkOrderComplete,
                 align: TextAlign.center, style: TextStyle(fontSize: 18, color: Colors.white, fontWeight: FontWeight.bold)),
           ),
           const SizedBox(height: 12),
@@ -196,8 +202,24 @@ class _OrderBody extends StatelessWidget {
           const SizedBox(height: 12),
           _Note(key: const Key('link-balance'), icon: Icons.point_of_sale_outlined, text: linkBalance(formatPaise(v.balancePaise))),
         ],
+        if (state.showAddItems) ...[
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            key: const Key('link-add-items'),
+            onPressed: onAddItems,
+            style: FilledButton.styleFrom(
+                backgroundColor: _darkGreen, padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14)),
+            icon: const Icon(Icons.add_circle_outline),
+            label: const LinkBoth(kLinkAddItems,
+                align: TextAlign.center, style: TextStyle(fontSize: 17, color: Colors.white, fontWeight: FontWeight.bold)),
+          ),
+        ],
+        if (state.showCafeClosed) ...[
+          const SizedBox(height: 12),
+          const _Note(key: Key('link-cafe-closed'), icon: Icons.storefront_outlined, text: kLinkCafeClosed),
+        ],
         const SizedBox(height: 16),
-        _Both(linkUpdated(formatIstTime(v.fetchedAt)), align: TextAlign.center, style: const TextStyle(fontSize: 14)),
+        LinkBoth(linkUpdated(formatIstTime(v.fetchedAt)), align: TextAlign.center, style: const TextStyle(fontSize: 14)),
         const SizedBox(height: 8),
         Center(
           child: FilledButton(
@@ -213,16 +235,16 @@ class _OrderBody extends StatelessWidget {
                 else
                   const Icon(Icons.refresh, size: 20),
                 const SizedBox(width: 10),
-                const Flexible(child: _Both(kLinkRefresh, align: TextAlign.center, style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold))),
+                const Flexible(child: LinkBoth(kLinkRefresh, align: TextAlign.center, style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold))),
               ],
             ),
           ),
         ),
         const SizedBox(height: 16),
-        _Both(linkEndsAt(formatIstTime(v.expiresAt)),
+        LinkBoth(linkEndsAt(formatIstTime(v.expiresAt)),
             align: TextAlign.center, style: TextStyle(fontSize: 13, color: Colors.grey[800])),
         const SizedBox(height: 8),
-        _Both(kLinkAnyone, align: TextAlign.center, style: TextStyle(fontSize: 12, color: Colors.grey[700])),
+        LinkBoth(kLinkAnyone, align: TextAlign.center, style: TextStyle(fontSize: 12, color: Colors.grey[700])),
       ],
     );
   }
@@ -240,14 +262,14 @@ class _Header extends StatelessWidget {
       decoration: BoxDecoration(color: _darkGreen, borderRadius: BorderRadius.circular(14)),
       child: Column(
         children: [
-          const _Both(kLinkOrderNumber, align: TextAlign.center, style: white),
+          const LinkBoth(kLinkOrderNumber, align: TextAlign.center, style: white),
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text('#${v.orderNumber}',
                 key: const Key('link-order-number'),
                 style: const TextStyle(color: Colors.white, fontSize: 52, fontWeight: FontWeight.w900, height: 1.15)),
           ),
-          _Both(v.tableNumber.isEmpty ? kLinkTakeaway : linkTable(v.tableNumber), align: TextAlign.center, style: white),
+          LinkBoth(v.tableNumber.isEmpty ? kLinkTakeaway : linkTable(v.tableNumber), align: TextAlign.center, style: white),
           if (v.firstName.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(v.firstName, textAlign: TextAlign.center, style: white),
@@ -308,7 +330,7 @@ class _Line extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(8)),
-            child: _Both(label, style: TextStyle(fontSize: 13, color: ink, fontWeight: FontWeight.w700)),
+            child: LinkBoth(label, style: TextStyle(fontSize: 13, color: ink, fontWeight: FontWeight.w700)),
           ),
         ],
       ),
@@ -330,7 +352,7 @@ class _Amount extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
-          Expanded(child: _Both(label, style: style)),
+          Expanded(child: LinkBoth(label, style: style)),
           const SizedBox(width: 8),
           _Money(amount, textKey: amountKey, style: style),
         ],
@@ -376,7 +398,7 @@ class _Note extends StatelessWidget {
           children: [
             Icon(icon, color: const Color(0xFFF57F17)),
             const SizedBox(width: 10),
-            Expanded(child: _Both(text, style: const TextStyle(fontSize: 16, color: _amberText, fontWeight: FontWeight.w800))),
+            Expanded(child: LinkBoth(text, style: const TextStyle(fontSize: 16, color: _amberText, fontWeight: FontWeight.w800))),
           ],
         ),
       );

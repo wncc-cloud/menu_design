@@ -221,6 +221,9 @@ class PosAppCheckService {
   /// blocks the app" guarantee true under a real network failure, not
   /// just a thrown-exception one.
   static Future<String?> getToken() async {
+    // phase25-pre D2: a tab that started on an order link never started App
+    // Check. That is by design until checkout, so it is not worth a warning.
+    if (_activateState == 'deferred') return null;
     final total = Stopwatch()..start();
     if (_posApp == null && _activateState == 'pending') {
       // Activation is still running: wait for it (bounded) instead of giving up.

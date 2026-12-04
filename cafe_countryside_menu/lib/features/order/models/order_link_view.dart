@@ -77,8 +77,14 @@ class OrderLinkView {
   final bool cancelled;
   final DateTime expiresAt;
 
-  /// Used by adding items (Increment D2); this page only reads.
+  /// The café still takes more items from this link (and the order can).
   final bool addOnsAllowed;
+
+  /// Limits copied onto the link when the order was made; 0 = not published,
+  /// which means nothing can be added.
+  final int maxAddOns;
+  final int addOnMaxLines;
+  final int addOnWaitMinutes;
   final bool showPrices;
   final DateTime fetchedAt;
 
@@ -95,9 +101,15 @@ class OrderLinkView {
     required this.cancelled,
     required this.expiresAt,
     required this.addOnsAllowed,
+    this.maxAddOns = 0,
+    this.addOnMaxLines = 0,
+    this.addOnWaitMinutes = 0,
     required this.showPrices,
     required this.fetchedAt,
   });
+
+  /// Whether "Add items" may be offered (the café must also be open).
+  bool get canAddItems => addOnsAllowed && !cancelled && maxAddOns > 0 && addOnMaxLines > 0 && addOnWaitMinutes > 0;
 
   /// "Not paid yet": the whole order is owing. 0 when it is paid.
   int get unpaidPaise => paid ? 0 : totalPaise;
@@ -146,7 +158,12 @@ class OrderLinkView {
 
     String text(String key) => fields[key] is String ? (fields[key] as String).trim() : '';
 
+    int limit(String key) => fields[key] is int && (fields[key] as int) > 0 ? fields[key] as int : 0;
+
     return OrderLinkView(
+      maxAddOns: limit('maxAddOns'),
+      addOnMaxLines: limit('addOnMaxLines'),
+      addOnWaitMinutes: limit('addOnWaitMinutes'),
       orderNumber: need<int>(fields, 'orderNumber'),
       tableNumber: text('tableNumber'),
       firstName: text('firstName'),

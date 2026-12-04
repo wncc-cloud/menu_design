@@ -21,6 +21,7 @@ import 'features/admin/settings/settings_page.dart';
 import 'features/menu/presentation/menu_page.dart';
 import 'features/menu/presentation/popups/popup_route.dart';
 import 'features/order/presentation/checkout_page.dart';
+import 'features/order/presentation/order_link_add_page.dart';
 import 'features/order/presentation/order_link_page.dart';
 import 'features/order/presentation/order_status_page.dart';
 
@@ -60,6 +61,7 @@ final appRouter = GoRouter(
     ),
     // phase25-pre: the customer's own order, /o/<linkId>.
     orderLinkRoute,
+    orderLinkAddRoute,
     GoRoute(
       path: '/admin',
       builder: (_, _) => const LoginPage(),

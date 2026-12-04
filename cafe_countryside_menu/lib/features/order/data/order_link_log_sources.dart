@@ -8,8 +8,8 @@ const orderLinkPageSource = 'OrderLink.page';
 /// real error on [orderLinkPageSource] needs.
 const orderLinkEndedSource = 'OrderLink.ended';
 
-/// Reserved for adding items from the link (Increment D2): not written yet.
+/// Adding items from the link: sending a request, and following it.
 const orderLinkAddOnCreateSource = 'OrderLink.addOn.create';
 
-/// Reserved for the add-on status block (Increment D2): not written yet.
+/// Following a sent request (the status block on the link page).
 const orderLinkAddOnStatusSource = 'OrderLink.addOn.status';

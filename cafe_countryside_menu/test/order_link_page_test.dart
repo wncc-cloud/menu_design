@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 
+import 'support/order_link_addon_fixtures.dart';
 import 'support/order_link_fixtures.dart';
 
 late MemoryStore store;
@@ -31,6 +32,7 @@ Future<ScriptedClient> pumpPage(
   await tester.pumpWidget(ProviderScope(
     overrides: [
       orderLinkRepositoryProvider.overrideWithValue(linkRepo(client)),
+      cafeOverride(),
       localStoreProvider.overrideWithValue(store),
     ],
     child: MaterialApp(
@@ -134,9 +136,15 @@ void main() {
     expect(find.text('अभी नहीं दिया गया'), findsOneWidget);
   });
 
-  testWidgets('no kitchen status words, no pay button, no add button (D2)', (tester) async {
+  // D2 added "Add items": it is offered only while the link takes more items
+  // (order_link_add_page_test.dart); without that, Refresh is the only button.
+  testWidgets('no kitchen status words, no pay button, no add button when nothing can be added', (tester) async {
     for (final name in ['valid', 'balance', 'unpaid', 'closed']) {
-      await pumpPage(tester, [linkReply(name)]);
+      await pumpPage(tester, [
+        changed(name, {
+          'addOnsAllowed': {'booleanValue': false}
+        })
+      ]);
       final all = allText(tester).toLowerCase();
       for (final word in ['preparing', 'ready', 'kitchen', 'cooking', 'add items', 'pay now']) {
         expect(all, isNot(contains(word)), reason: '$name: $word');

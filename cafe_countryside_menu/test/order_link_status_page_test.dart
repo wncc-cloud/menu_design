@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import 'support/order_link_addon_fixtures.dart';
 import 'support/order_link_fixtures.dart';
 
 class _Orders extends OrderRequestRepository {
@@ -38,6 +39,7 @@ Future<ScriptedClient> _pump(WidgetTester tester, _Orders orders, List<Object> l
     overrides: [
       orderRequestRepositoryProvider.overrideWithValue(orders),
       orderLinkRepositoryProvider.overrideWithValue(linkRepo(client)),
+      cafeOverride(),
       localStoreProvider.overrideWithValue(MemoryStore()),
     ],
     child: MaterialApp.router(

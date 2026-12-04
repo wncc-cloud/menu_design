@@ -10,6 +10,7 @@ import '../../../core/logging/client_log.dart';
 import '../data/order_link_log_sources.dart';
 import '../data/order_link_repository.dart';
 import '../models/order_link_view.dart';
+import 'order_link_addon_repository_provider.dart';
 import 'order_request_provider.dart';
 import 'recent_order_link.dart';
 
@@ -47,9 +48,27 @@ class OrderLinkState {
   /// The last Refresh failed; [view] is the older answer.
   final bool refreshFailed;
 
-  const OrderLinkState(this.phase, {this.view, this.busy = false, this.cooling = false, this.refreshFailed = false});
+  /// Is the café taking orders? Read only when the link allows adding items:
+  /// [cafeChecked] false = not asked or no answer yet; null = unknown, which
+  /// counts as open.
+  final bool cafeChecked;
+  final bool? cafeOpen;
+
+  const OrderLinkState(this.phase,
+      {this.view,
+      this.busy = false,
+      this.cooling = false,
+      this.refreshFailed = false,
+      this.cafeChecked = false,
+      this.cafeOpen});
+
+  bool get showAddItems => (view?.canAddItems ?? false) && cafeChecked && cafeOpen != false;
+  bool get showCafeClosed => (view?.canAddItems ?? false) && cafeChecked && cafeOpen == false;
 
   bool get canRefresh => !busy && !cooling;
+
+  OrderLinkState withCafe(bool? open) => OrderLinkState(phase,
+      view: view, busy: busy, cooling: cooling, refreshFailed: refreshFailed, cafeChecked: true, cafeOpen: open);
 
   OrderLinkState copyWith({bool? busy, bool? cooling, bool? refreshFailed}) => OrderLinkState(
         phase,
@@ -57,6 +76,8 @@ class OrderLinkState {
         busy: busy ?? this.busy,
         cooling: cooling ?? this.cooling,
         refreshFailed: refreshFailed ?? this.refreshFailed,
+        cafeChecked: cafeChecked,
+        cafeOpen: cafeOpen,
       );
 }
 
@@ -90,8 +111,16 @@ class OrderLinkController extends Notifier<OrderLinkState> {
     try {
       final view = await ref.read(orderLinkRepositoryProvider).fetchOrderLink(linkId);
       if (!ref.mounted) return;
-      state = OrderLinkState(LinkPhase.loaded, view: view, cooling: state.cooling);
+      // The last café answer stays on screen while the new one is on its way.
+      state = OrderLinkState(LinkPhase.loaded,
+          view: view, cooling: state.cooling, cafeChecked: state.cafeChecked, cafeOpen: state.cafeOpen);
       ref.read(recentOrderLinkProvider.notifier).remember(linkId);
+      if (view.canAddItems) {
+        // Never throws: an unknown answer counts as open.
+        final open = await ref.read(orderLinkAddOnRepositoryProvider).fetchCafeOpen(linkId);
+        if (!ref.mounted || !identical(state.view, view)) return;
+        state = state.withCafe(open);
+      }
     } on LinkEnded {
       // Already logged by the repository, like the two below.
       if (!ref.mounted) return;
