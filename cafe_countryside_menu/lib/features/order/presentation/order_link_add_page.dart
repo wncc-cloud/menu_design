@@ -125,19 +125,25 @@ class _OrderLinkAddPageState extends ConsumerState<OrderLinkAddPage> {
         actions: [
           TextButton(
             key: const Key('addon-confirm-back'),
-            onPressed: () => Navigator.of(context).pop(false),
+            onPressed: () => _closeDialog(context, false),
             child: const LinkBoth(kAddBack, align: TextAlign.center, style: TextStyle(fontSize: 14)),
           ),
           FilledButton(
             key: const Key('addon-confirm-send'),
             style: FilledButton.styleFrom(backgroundColor: _green),
-            onPressed: () => Navigator.of(context).pop(true),
+            onPressed: () => _closeDialog(context, true),
             child: LinkBoth(changes == null ? kAddSendNow : kAddChangedKeep,
                 align: TextAlign.center, style: const TextStyle(fontSize: 14, color: Colors.white)),
           ),
         ],
       ),
     );
+  }
+
+  /// Once: a second press while the dialog is closing would close the page
+  /// under it too, and leave a blank screen.
+  static void _closeDialog(BuildContext dialog, bool answer) {
+    if (ModalRoute.of(dialog)?.isCurrent ?? false) Navigator.of(dialog).pop(answer);
   }
 
   static int _total(List<OrderCartLine> lines) => lines.fold(0, (sum, l) => sum + l.lineTotalPaise);

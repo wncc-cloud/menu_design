@@ -366,6 +366,28 @@ void main() {
       await leave(tester);
     });
 
+    // Found in the real browser: the second tap closed the page under the
+    // dialog too, which left a blank screen.
+    for (final button in ['addon-confirm-send', 'addon-confirm-back']) {
+      testWidgets('addon_double_tap_idempotent: two taps on $button close only the dialog', (tester) async {
+        await choose(tester);
+        await tap(tester, 'addon-send');
+        // Called twice as a screen reader's activation does it: touches are
+        // ignored while the dialog closes, this path is not.
+        final pressed = tester.widget<ButtonStyleButton>(find.byKey(Key(button))).onPressed!;
+        pressed();
+        pressed();
+        await settle(tester);
+        await settle(tester);
+        expect(tester.takeException(), isNull);
+        final sends = button == 'addon-confirm-send';
+        expect(router.state.uri.path, sends ? '/o/$kLinkId' : '/o/$kLinkId/add');
+        expect(find.byKey(Key(sends ? 'link-refresh' : 'addon-menu')), findsOneWidget);
+        expect(counter.creates, hasLength(sends ? 1 : 0));
+        await leave(tester);
+      });
+    }
+
     testWidgets('addon_double_tap_idempotent: two submits in the same moment', (tester) async {
       final c = await pump(tester, realSender: true);
       await tap(tester, 'addon-plus-tea');
