@@ -1,0 +1,170 @@
+{
+ "name": "projects/p/databases/(default)/documents/businesses/why-not-cafe/orderLinks/AbCdEf1234567890GhIjKl12",
+ "fields": {
+  "schemaVersion": {
+   "integerValue": "1"
+  },
+  "orderId": {
+   "stringValue": "2026-12-04_105"
+  },
+  "orderNumber": {
+   "integerValue": "105"
+  },
+  "businessDate": {
+   "stringValue": "2026-12-04"
+  },
+  "tableNumber": {
+   "stringValue": "5"
+  },
+  "firstName": {
+   "stringValue": "Ravi"
+  },
+  "createdAt": {
+   "timestampValue": "2026-12-04T09:00:00.000Z"
+  },
+  "hardExpiresAt": {
+   "timestampValue": "2026-12-04T12:00:00.000Z"
+  },
+  "expiresAt": {
+   "timestampValue": "2026-12-04T12:00:00.000Z"
+  },
+  "closed": {
+   "booleanValue": false
+  },
+  "closedAt": {
+   "nullValue": null
+  },
+  "cancelled": {
+   "booleanValue": false
+  },
+  "stopped": {
+   "booleanValue": false
+  },
+  "lines": {
+   "mapValue": {
+    "fields": {
+     "2026-12-04_105_C": {
+      "mapValue": {
+       "fields": {
+        "name": {
+         "stringValue": "Cold Coffee"
+        },
+        "qty": {
+         "integerValue": "1"
+        },
+        "unitPricePaise": {
+         "integerValue": "9000"
+        },
+        "state": {
+         "stringValue": "CANCELLED"
+        },
+        "delivered": {
+         "booleanValue": false
+        },
+        "addOn": {
+         "booleanValue": false
+        },
+        "seq": {
+         "integerValue": "3"
+        }
+       }
+      }
+     },
+     "2026-12-04_105_A": {
+      "mapValue": {
+       "fields": {
+        "name": {
+         "stringValue": "Veg Burger"
+        },
+        "qty": {
+         "integerValue": "2"
+        },
+        "unitPricePaise": {
+         "integerValue": "6000"
+        },
+        "state": {
+         "stringValue": "ACTIVE"
+        },
+        "delivered": {
+         "booleanValue": true
+        },
+        "addOn": {
+         "booleanValue": false
+        },
+        "seq": {
+         "integerValue": "1"
+        }
+       }
+      }
+     },
+     "2026-12-04_105_B": {
+      "mapValue": {
+       "fields": {
+        "name": {
+         "stringValue": "French Fries"
+        },
+        "qty": {
+         "integerValue": "1"
+        },
+        "unitPricePaise": {
+         "integerValue": "5950"
+        },
+        "state": {
+         "stringValue": "ACTIVE"
+        },
+        "delivered": {
+         "booleanValue": false
+        },
+        "addOn": {
+         "booleanValue": false
+        },
+        "seq": {
+         "integerValue": "2"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "discountPaise": {
+   "integerValue": "0"
+  },
+  "totalPaise": {
+   "integerValue": "17950"
+  },
+  "balanceDuePaise": {
+   "integerValue": "0"
+  },
+  "paid": {
+   "booleanValue": true
+  },
+  "showPrices": {
+   "booleanValue": true
+  },
+  "showName": {
+   "booleanValue": true
+  },
+  "graceAfterCloseMinutes": {
+   "integerValue": "10"
+  },
+  "maxAddOns": {
+   "integerValue": "8"
+  },
+  "addOnMaxLines": {
+   "integerValue": "10"
+  },
+  "addOnWaitMinutes": {
+   "integerValue": "10"
+  },
+  "addOnsOn": {
+   "booleanValue": true
+  },
+  "addOnsAllowed": {
+   "booleanValue": true
+  },
+  "updatedAt": {
+   "timestampValue": "2026-12-04T09:00:00.000Z"
+  }
+ }
+}
