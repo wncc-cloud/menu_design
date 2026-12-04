@@ -1,5 +1,7 @@
 // phase25-pre D2 step 13 (03 D11, D16, G13, G14): what the customer is told
 // about a request after sending it, also after a reload.
+import 'dart:async';
+
 import 'package:cafe_countryside_menu/core/services/browser_storage.dart';
 import 'package:cafe_countryside_menu/core/services/storage_providers.dart';
 import 'package:cafe_countryside_menu/features/order/models/order_link_addon.dart';
@@ -232,6 +234,22 @@ void main() {
     }
     expect(find.byKey(const Key('addon-status-1')), findsNothing);
     expect(records().read(), isEmpty);
+    await leave(tester);
+  });
+
+  testWidgets('a slow read that began before the send finished never says "could not add"', (tester) async {
+    records().put(record(status: AddOnStatus.unsent));
+    final answer = Completer<void>();
+    counter.readGate = answer.future;
+    await open(tester); // the read is out, and found nothing
+    sent(); // the send finishes meanwhile
+    counter.readGate = null;
+    answer.complete();
+    await settle(tester);
+    expect(says('could not add'), findsNothing);
+    expect(records().read().single.status, AddOnStatus.waiting);
+    await wait(tester, const Duration(seconds: 31));
+    expect(says('Waiting for the cashier'), findsOneWidget);
     await leave(tester);
   });
 

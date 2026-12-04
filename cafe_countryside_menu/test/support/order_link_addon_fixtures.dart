@@ -46,6 +46,9 @@ class FakeCounter extends http.BaseClient {
   /// Set to hold creates back until completed.
   Future<void>? createGate;
 
+  /// Holds a request read's ANSWER back: it still says what was true when asked.
+  Future<void>? readGate;
+
   final List<String> calls = [];
   List<String> get creates => [for (final c in calls) if (c.startsWith('POST ')) c.substring(5)];
   int count(String prefix) => calls.where((c) => c.startsWith(prefix)).length;
@@ -121,6 +124,7 @@ class FakeCounter extends http.BaseClient {
       throw http.ClientException('Failed to fetch');
     }
     final data = requests[name];
+    if (readGate != null) await readGate;
     if (data == null) return _refuse(404, 'NOT_FOUND');
     return _json({'fields': {for (final e in data.entries) e.key: encodeFirestoreValue(e.value)}});
   }
