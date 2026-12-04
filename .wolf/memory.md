@@ -1651,3 +1651,22 @@
 | 13:00 | Pushed current work; branch add-more-item-from-link created in menu_design and billing-cafe; phase25_pre_order_link plan revised in billing-cafe (uncommitted) | D:/dev/billing-cafe/phase_plan/phase25_pre_order_link | docs only | ~90k |
 | 10:43 | Session end: 10 writes across 10 files (patch01.js, 04_inc_A_data_rules_settings.md, 05_inc_B_publish_and_staff_ui.md, 07_inc_D_addon_requests.md, 00_README.md) | 10 reads | ~20456 tok |
 | 10:47 | Created C:/Users/singh/AppData/Local/Temp/claude/9f99734784d9c02c/146817e0-6a57-4aa0-a78d-8fdd9d1d7d01/scratchpad/patch4.js | — | ~617 |
+| 10:48 | Session end: 11 writes across 11 files (patch01.js, 04_inc_A_data_rules_settings.md, 05_inc_B_publish_and_staff_ui.md, 07_inc_D_addon_requests.md, 00_README.md) | 10 reads | ~21073 tok |
+
+## Session: 2026-12-04 11:48
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 12:50 | Edited cafe_countryside_menu/tool/rules_tests/clientlogs_rules_test.mjs | modified pre() | ~178 |
+| 12:51 | Created cafe_countryside_menu/test/support/order_link_fixtures.dart | — | ~763 |
+| 12:51 | Created cafe_countryside_menu/test/order_link_repository_test.dart | — | ~2232 |
+| 12:52 | Created cafe_countryside_menu/lib/features/order/models/order_link_view.dart | — | ~1536 |
+| 12:52 | Created cafe_countryside_menu/lib/features/order/data/order_link_repository.dart | — | ~1927 |
+| 12:53 | Edited cafe_countryside_menu/lib/features/order/data/order_link_repository.dart | 2→5 lines | ~82 |
+| 12:55 | Created cafe_countryside_menu/test/order_link_page_test.dart | — | ~4217 |
+| 12:55 | Created cafe_countryside_menu/lib/features/order/presentation/order_link_strings.dart | — | ~663 |
+| 12:55 | Created cafe_countryside_menu/lib/features/order/presentation/order_link_page.dart | — | ~3458 |
+| 13:27 | Created C:/Users/singh/AppData/Local/Temp/claude/s/395002762002/scratchpad/mutate.mjs | — | ~1448 |
+| 13:27 | Session end: 10 writes across 9 files (clientlogs_rules_test.mjs, order_link_fixtures.dart, order_link_repository_test.dart, order_link_view.dart, order_link_repository.dart) | 21 reads | ~28525 tok |
+| 13:50 | Created C:/Users/singh/AppData/Local/Temp/claude/s/395002762002/scratchpad/docs.mjs | — | ~1752 |
+| 14:20 | Phase 25-pre C built, self-tested (browser + mutation), docs; not deployed | cafe_countryside_menu order link | 892 tests pass, rules 64/146/15 | ~200000 |

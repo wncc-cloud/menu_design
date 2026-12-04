@@ -2503,6 +2503,85 @@
       "related_bugs": [],
       "occurrences": 1,
       "last_seen": "2026-12-01T19:22:24.943Z"
+    },
+    {
+      "id": "bug-156",
+      "timestamp": "2026-12-04T07:20:00.468Z",
+      "error_message": "Missing await",
+      "file": "cafe_countryside_menu/tool/rules_tests/clientlogs_rules_test.mjs",
+      "root_cause": "Async call without await — returned Promise instead of value",
+      "fix": "Added await to async call",
+      "tags": [
+        "auto-detected",
+        "async-fix",
+        "mjs"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-04T07:20:00.468Z"
+    },
+    {
+      "id": "bug-157",
+      "timestamp": "2026-12-04T07:23:12.929Z",
+      "error_message": "Function not marked async",
+      "file": "cafe_countryside_menu/lib/features/order/data/order_link_repository.dart",
+      "root_cause": "Function uses await but wasn't declared async",
+      "fix": "Added async modifier",
+      "tags": [
+        "auto-detected",
+        "async-fix",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-04T07:23:12.929Z"
+    },
+    {
+      "id": "bug-158",
+      "timestamp": "2026-12-04",
+      "error_message": "Link page: line prices and total did not line up on the right (seen at 360 px)",
+      "file": "cafe_countryside_menu/lib/features/order/presentation/order_link_page.dart",
+      "root_cause": "Amount was in a Flexible next to Expanded, so it took a share of the row and left a gap",
+      "fix": "_Money widget: own width, capped, FittedBox scale down; layout test",
+      "tags": [
+        "order-link",
+        "layout"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-04"
+    },
+    {
+      "id": "bug-159",
+      "timestamp": "2026-12-04",
+      "error_message": "See my order / My order chip left the address bar unchanged (reload lost the link page)",
+      "file": "cafe_countryside_menu/lib/features/order/presentation/order_status_page.dart",
+      "root_cause": "go_router push does not update the web URL",
+      "fix": "context.go for the link route",
+      "tags": [
+        "order-link",
+        "go_router",
+        "web"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-04"
+    },
+    {
+      "id": "bug-160",
+      "timestamp": "2026-12-04",
+      "error_message": "Order link read test: injected token future threw Null is not a subtype / unhandled error",
+      "file": "cafe_countryside_menu/lib/features/order/data/order_link_repository.dart",
+      "root_cause": "timeout(onTimeout: () => null) on a Future<String> or Future<Never>",
+      "fix": "wrap in a local Future<String?> function before timeout",
+      "tags": [
+        "dart",
+        "future",
+        "app-check"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-04"
     }
   ]
 }

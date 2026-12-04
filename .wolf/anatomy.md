@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-03T05:17:52.373Z
-> Files: 152 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-04T08:20:00.769Z
+> Files: 162 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ../../../../../../private/tmp/claude-502/-Users-wncc-Documents-development-projects-menu-design/5b8fb5be-2a0d-47f0-8346-dc05e8e6d13d/scratchpad/
 
@@ -200,6 +200,11 @@
 - `edit_plan5.js` — fs: rep, repLine (~3190 tok)
 - `edit_plan6.js` — fs: rep, repLine (~3018 tok)
 
+## C:/Users/singh/AppData/Local/Temp/claude/s/395002762002/scratchpad/
+
+- `docs.mjs` — \` also gets \`Cache-Control: no-cache\`; a link path in any Bug Log text is masked. (~1752 tok)
+- `mutate.mjs` — Mutation check: break one guard, run the order link tests, expect a failure, (~1448 tok)
+
 ## cafe_countryside_menu/
 
 
@@ -327,13 +332,17 @@
 
 ## cafe_countryside_menu/lib/features/order/data/
 
+- `order_link_repository.dart` — / phase25-pre C — plain-http read of the counter project's (~1976 tok)
 - `order_request_repository.dart` — phase_plan/phase11_5.md (billing_cafe repo) — plain-http REST client (~6395 tok)
 
 ## cafe_countryside_menu/lib/features/order/models/
 
+- `order_link_view.dart` — / phase25-pre C — what the customer's order link page shows: one read of the (~1536 tok)
 
 ## cafe_countryside_menu/lib/features/order/presentation/
 
+- `order_link_page.dart` — / phase25-pre C step 3 — `/o/<linkId>`: the customer's own view of one order. (~3458 tok)
+- `order_link_strings.dart` — / phase25-pre C — every text of the customer's order link, in Hindi and (~663 tok)
 
 ## cafe_countryside_menu/lib/features/order/presentation/widgets/
 
@@ -368,6 +377,8 @@
 ## cafe_countryside_menu/test/
 
 - `app_check_fail_open_test.dart` — Spark-only rule (plan/phase1c.md N.5, owner decision 2026-11-17): a missing App (~1739 tok)
+- `order_link_page_test.dart` — phase25-pre C steps 2, 3 and 7: every state of the customer's order link page (~4217 tok)
+- `order_link_repository_test.dart` — phase25-pre C steps 1-2: reading a customer's order link over REST (~2232 tok)
 - `order_request_create_retry_test.dart` — Safe retry + diagnostics for OrderRequestRepository.createRequest. (~2158 tok)
 - `phase1b_core_test.dart` — Phase 1b (plan/phase1b.md): pure logic. Activity core, India time, models, (~5158 tok)
 - `phase1b_hooks_test.dart` — Phase 1b: every instrumented admin action leaves ONE honest history row, only (~3050 tok)
@@ -383,6 +394,7 @@
 
 ## cafe_countryside_menu/test/support/
 
+- `order_link_fixtures.dart` — Shared by the order link tests (phase25-pre C). (~763 tok)
 
 ## cafe_countryside_menu/tool/
 
@@ -394,6 +406,7 @@
 
 ## cafe_countryside_menu/tool/rules_tests/
 
+- `clientlogs_rules_test.mjs` — create-only (precondition exists:false), createdAt = request time. (~3979 tok)
 - `team_rules_test.mjs` — One write: create (precondition exists:false) with REQUEST_TIME fields. (~5940 tok)
 
 ## cafe_countryside_menu/web/
@@ -427,3 +440,15 @@
 
 ## scripts/test/
 
+
+## cafe_countryside_menu — order link (phase25-pre C, 2026-12-04)
+
+- `lib/features/order/data/order_link_repository.dart` — one REST GET of orderLinks/{id}; fail-open App Check, 1 retry, LinkEnded/Offline/Unexpected, masked logs (~1900 tok)
+- `lib/features/order/data/order_link_log_sources.dart` — OrderLink.* Bug Log source names (~120 tok)
+- `lib/features/order/models/order_link_view.dart` — parsed link, money getters, id masking, formatPaise (~1600 tok)
+- `lib/features/order/providers/order_link_provider.dart` — page state: one read per open/Refresh, 3 s cooldown (~1100 tok)
+- `lib/features/order/providers/recent_order_link.dart` — last opened link (localStorage, 6 h) (~700 tok)
+- `lib/features/order/presentation/order_link_page.dart` — /o/:linkId page and route, EN+HI (~3600 tok)
+- `lib/features/order/presentation/order_link_strings.dart` — Hindi/English texts (~650 tok)
+- `lib/features/order/presentation/widgets/my_order_chip.dart` — menu 'My order' chip (~350 tok)
+- `test/order_link_*_test.dart`, `test/fixtures/order_link_*.json`, `test/support/order_link_fixtures.dart` — tests for the above
