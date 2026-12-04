@@ -23,7 +23,7 @@ const SOURCES = [
   'FlutterError', 'PlatformDispatcher', 'runZonedGuarded', 'Checkout.submit', 'Checkout.appCheck',
   'Checkout.freshBusiness', 'Checkout.revalidateCart', 'OrderRequest.create', 'OrderRequest.fetchCafeOpen',
   'OrderRequest.getRequest', 'OrderStatus.poll', 'PosAppCheck.activate', 'PosAppCheck.getToken',
-  'Menu.revalidate', 'MenuCache.read', 'LoginPage.signIn', 'Popup.missingExtra',
+  'Menu.revalidate', 'MenuCache.read', 'LoginPage.signIn', 'Popup.missingExtra', 'OrderLink.page', 'OrderLink.addOn.create', 'OrderLink.addOn.status',
 ];
 
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
@@ -111,6 +111,13 @@ async function main() {
   expectOk('with optional errorCode/breadcrumbs/build', await createLog(ANON, bid('OrderStatus.poll', 0, b), logFields({
     source: S('OrderStatus.poll'), errorCode: S('unavailable'), breadcrumbs: S('-1.0s [x] y'), build: S('abc1234+wip@2026-10-21T10:00'),
   })));
+  // phase25-pre (P29): the customer order link's sources, anonymous.
+  for (const src of ['OrderLink.page', 'OrderLink.addOn.create', 'OrderLink.addOn.status']) {
+    expectOk(`${src} (anonymous)`, await createLog(ANON, bid(src, 0, b), logFields({ type: S('WARN'), source: S(src), appUrl: S('/o/:id') })));
+  }
+  for (const src of ['OrderLink', 'OrderLink.mirror', 'OrderLink.addOn']) {
+    expectDenied(`${src} is not on the anonymous list`, await createLog(ANON, bid(src, 0, b), logFields({ source: S(src) })));
+  }
 
   console.log('\n=== 2. Bounded path refusals ===');
   expectDenied('duplicate id (create precondition)', await createLog(ANON, bid('Checkout.submit', 0, b)));
@@ -187,7 +194,7 @@ async function main() {
   for (let i = 0; i < 200; i++) {
     const kind = i % 4;
     if (kind === 0) { // valid shape, varied message, but the id space is fixed
-      const src = SOURCES[i % 16], slot = i % 3, bk = b + ((i % 3) - 1);
+      const src = SOURCES[i % SOURCES.length], slot = i % 3, bk = b + ((i % 3) - 1);
       validKeys.add(bid(src, slot, bk));
       attempts.push(createLog(ANON, bid(src, slot, bk), logFields({ source: S(src), message: S(`unique message ${i}`) })));
     } else if (kind === 1) { // random ids
@@ -200,7 +207,7 @@ async function main() {
   }
   await Promise.all(attempts);
   const stored = await countLogs();
-  const cap = 16 * 3 * 48;
+  const cap = SOURCES.length * 3 * 48;
   if (stored === validKeys.size && stored <= cap) {
     pass++; console.log(`  PASS 200 attempts stored exactly ${stored} docs (= unique valid ids; hard cap ${cap}/day)`);
   } else {

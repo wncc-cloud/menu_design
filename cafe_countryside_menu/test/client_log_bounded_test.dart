@@ -195,7 +195,16 @@ void main() {
       expect(list, isNotNull, reason: 'allow-list not found in boundedLogOk()');
       final inRules = RegExp(r"'([^']+)'").allMatches(list!.group(1)!).map((m) => m.group(1)!).toSet();
       expect(inRules, kCustomerLogSources);
-      expect(kCustomerLogSources, hasLength(17));
+      expect(kCustomerLogSources, hasLength(20));
+      expect(kCustomerLogSources, containsAll(['OrderLink.page', 'OrderLink.addOn.create', 'OrderLink.addOn.status']));
+    });
+
+    // phase25-pre N1: the e2e copy of the rules must accept the same sources.
+    test('customer_log_sources_match_rules: firestore.e2e.rules too', () {
+      final rules = File('firestore.e2e.rules').readAsStringSync();
+      final fn = RegExp(r'function boundedLogOk\([^)]*\)\s*\{([\s\S]*?)\n    \}').firstMatch(rules);
+      final list = RegExp(r"d\.source in \[([\s\S]*?)\]").firstMatch(fn!.group(1)!);
+      expect(RegExp(r"'([^']+)'").allMatches(list!.group(1)!).map((m) => m.group(1)!).toSet(), kCustomerLogSources);
     });
 
     test('every customer source is an actual source used by the app code', () {

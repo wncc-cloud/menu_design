@@ -55,6 +55,9 @@ const kCustomerLogSources = <String>{
   'MenuCache.read',
   'LoginPage.signIn',
   'Popup.missingExtra',
+  'OrderLink.page',
+  'OrderLink.addOn.create',
+  'OrderLink.addOn.status',
 };
 
 /// Only the path of the page, with ids masked, never the query or hash: the
