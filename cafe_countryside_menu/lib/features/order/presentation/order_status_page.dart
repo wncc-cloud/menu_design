@@ -6,7 +6,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/services/external_link_service.dart';
 import '../../../core/services/page_alert.dart';
+import '../data/order_link_repository.dart';
 import '../providers/last_order_provider.dart';
+import '../providers/order_link_provider.dart';
+import 'order_link_page.dart' show orderLinkLocation;
+import 'order_link_strings.dart';
 import 'widgets/while_you_wait_card.dart';
 import '../providers/order_request_provider.dart';
 import '../validation.dart';
@@ -31,6 +35,10 @@ class OrderStatusPage extends ConsumerStatefulWidget {
 class _OrderStatusPageState extends ConsumerState<OrderStatusPage> {
   Timer? _pollTimer;
   Timer? _tickTimer;
+  Timer? _linkRetry;
+  bool _linkSearched = false;
+  // phase25-pre: set only once this order's link has really been read.
+  String? _orderLinkId;
   String? _shortCode;
   String? _customerName;
   DateTime? _expiresAt;
@@ -88,6 +96,7 @@ class _OrderStatusPageState extends ConsumerState<OrderStatusPage> {
     if (_alerted) setTabTitle(null);
     _pollTimer?.cancel();
     _tickTimer?.cancel();
+    _linkRetry?.cancel();
     super.dispose();
   }
 
@@ -153,6 +162,7 @@ class _OrderStatusPageState extends ConsumerState<OrderStatusPage> {
 
       if (linkedOrderNumber != null) {
         _pollTimer?.cancel();
+        _findOrderLink(data['orderLinkId']);
         return;
       }
 
@@ -189,6 +199,27 @@ class _OrderStatusPageState extends ConsumerState<OrderStatusPage> {
           _loadFailed = _expiresAt == null;
           _finalCheckInFlight = false;
         });
+      }
+    }
+  }
+
+  /// phase25-pre C step 6: the counter writes the link id on the request in the
+  /// same write as the order number, and the link itself just after the order.
+  /// So: one read, one retry 5 s later, then nothing. Once per page.
+  void _findOrderLink(Object? linkId) {
+    if (_linkSearched || linkId is! String || linkId.isEmpty) return;
+    _linkSearched = true;
+    unawaited(_readOrderLink(linkId, retry: true));
+  }
+
+  Future<void> _readOrderLink(String linkId, {required bool retry}) async {
+    try {
+      await ref.read(orderLinkRepositoryProvider).fetchOrderLink(linkId);
+      if (mounted) setState(() => _orderLinkId = linkId);
+    } on LinkFailure {
+      // Logged (masked) by the repository.
+      if (mounted && retry) {
+        _linkRetry = Timer(const Duration(seconds: 5), () => unawaited(_readOrderLink(linkId, retry: false)));
       }
     }
   }
@@ -285,6 +316,19 @@ class _OrderStatusPageState extends ConsumerState<OrderStatusPage> {
             // confirmation instead of dropping it once payment happens.
             const _StepTracker(activeStep: 3, accentColor: Color(0xFF2E7D32)),
             const SizedBox(height: 16),
+            if (_orderLinkId != null) ...[
+              FilledButton.icon(
+                key: const Key('see-my-order'),
+                onPressed: () => context.push(orderLinkLocation(_orderLinkId!)),
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFF1B5E20),
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                ),
+                icon: const Icon(Icons.receipt_long_outlined),
+                label: Text('${kLinkSeeMyOrder.hi} · ${kLinkSeeMyOrder.en}', textAlign: TextAlign.center),
+              ),
+              const SizedBox(height: 16),
+            ],
             if (_lines != null && _lines!.isNotEmpty) ...[
               _OrderRecap(lines: _lines!, orderNotes: _orderNotes),
               const SizedBox(height: 12),
