@@ -15,6 +15,7 @@ import '../providers/order_link_add_page_provider.dart';
 import '../providers/order_link_addon_cart.dart';
 import '../providers/order_link_addon_repository_provider.dart';
 import '../providers/order_link_addon_sender.dart';
+import '../providers/order_link_addon_status.dart';
 import 'order_link_page.dart';
 import 'order_link_strings.dart';
 
@@ -145,6 +146,9 @@ class _OrderLinkAddPageState extends ConsumerState<OrderLinkAddPage> {
   Widget build(BuildContext context) {
     final state = ref.watch(orderLinkAddPageProvider(linkId));
     final cart = ref.watch(orderLinkAddOnCartProvider(linkId));
+    // Opening this page after a reload in mid-send finds out whether it arrived
+    // (and then stops offering the same items).
+    ref.watch(orderLinkAddOnStatusProvider(linkId));
     final ready = state.phase == AddPagePhase.ready;
 
     return Scaffold(

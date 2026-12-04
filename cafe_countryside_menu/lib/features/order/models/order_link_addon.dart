@@ -7,6 +7,7 @@ import 'dart:convert';
 import '../../../core/logging/client_log.dart';
 import '../../../core/services/browser_storage.dart';
 import '../data/order_link_log_sources.dart';
+import '../validation.dart';
 import 'cart_line.dart';
 import 'order_link_view.dart';
 
@@ -153,3 +154,58 @@ String addOnContentHash(List<OrderCartLine> lines) =>
     ([for (final l in lines) '${l.menuItemId}*${l.quantity}']..sort()).join('|');
 
 String addOnSummary(List<OrderCartLine> lines) => [for (final l in lines) '${l.name} × ${l.quantity}'].join(', ');
+
+// ── Following a sent request (step 13) ──────────────────────────────────────
+
+/// How long after its wait a request a cashier holds is still followed, and a
+/// request that cannot be read is still asked about.
+const addOnClaimGrace = Duration(minutes: 15);
+
+/// What one read of [record]'s document means. [data] is that document when it
+/// is still OURS, else null (gone, or the number now holds another phone's
+/// request). Returns null when the record should be forgotten: it never arrived
+/// and its time is over.
+AddOnRecord? followAddOn(AddOnRecord record, Map<String, dynamic>? data, DateTime serverNow) {
+  if (data != null) {
+    final expires = data['expiresAt'] is DateTime ? data['expiresAt'] as DateTime : record.expiresAt;
+    final added = data['linkedOrderNumber'];
+    if (added is int) return record.copyWith(status: AddOnStatus.added, expiresAt: expires, addedOrderNumber: added);
+    final status = data['status'] == 'CLAIMED'
+        ? AddOnStatus.claimed
+        : serverNow.isAfter(expires)
+            ? AddOnStatus.expired
+            : AddOnStatus.waiting;
+    return record.copyWith(status: status, expiresAt: expires);
+  }
+  final over = serverNow.isAfter(record.expiresAt);
+  return switch (record.status) {
+    AddOnStatus.unsent => over ? null : record,
+    // Dismissed (the only way a request goes away inside its time, P16).
+    AddOnStatus.claimed => record.copyWith(status: AddOnStatus.notAdded),
+    AddOnStatus.waiting => record.copyWith(status: over ? AddOnStatus.expired : AddOnStatus.notAdded),
+    _ => record,
+  };
+}
+
+/// Whether [record] is still worth asking about by itself.
+bool addOnNeedsPoll(AddOnRecord record, DateTime serverNow) =>
+    !record.isFinal && !serverNow.isAfter(record.expiresAt.add(addOnClaimGrace));
+
+/// When to ask again; null = nothing left to ask. The status page's pace
+/// (15 to 30 s), one look right after the wait ends, and slower after
+/// [failures] reads in a row.
+Duration? nextAddOnPoll(List<AddOnRecord> records, DateTime serverNow, {int failures = 0}) {
+  int? soonest;
+  for (final r in records.where((r) => addOnNeedsPoll(r, serverNow))) {
+    final left = r.expiresAt.difference(serverNow).inSeconds;
+    var seconds = 15;
+    if (left > 0) {
+      seconds = calculatePollIntervalSeconds(expiresAt: r.expiresAt, now: serverNow);
+      if (left + 1 < seconds) seconds = left + 1;
+    }
+    if (soonest == null || seconds < soonest) soonest = seconds;
+  }
+  if (soonest == null) return null;
+  final slowed = soonest * (1 << failures.clamp(0, 3));
+  return Duration(seconds: failures > 0 && slowed > 60 ? 60 : slowed);
+}

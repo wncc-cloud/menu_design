@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/time_format.dart';
 import '../models/order_link_view.dart';
 import '../providers/order_link_provider.dart';
+import 'order_link_addon_status_card.dart';
 import 'order_link_strings.dart';
 
 const _green = Color(0xFF2E7D32);
@@ -77,7 +78,21 @@ class OrderLinkPage extends ConsumerWidget {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
-          child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 480), child: body)),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  OrderLinkAddOnStatusBlock(
+                    linkId: linkId,
+                    onRefreshOrder: state.phase == LinkPhase.loaded && state.canRefresh ? refresh : null,
+                  ),
+                  body,
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

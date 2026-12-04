@@ -75,3 +75,19 @@ LinkText addCount(int count, String amount) =>
     LinkText('$count आइटम · $amount', '$count ${count == 1 ? 'item' : 'items'} · $amount');
 LinkText addPriceNow(String name, String from, String to) => LinkText('$name: $from → $to', '$name is now $to (was $from)');
 LinkText addGone(String name) => LinkText('$name अब उपलब्ध नहीं', '$name is no longer available');
+
+const kAddStatusUnsent = LinkText('पक्का नहीं कि रिक्वेस्ट पहुँची। नहीं दिखे तो "आइटम जोड़ें" से फिर भेजें।',
+    'Not sure your request arrived. If this stays, open Add items and press Send again.');
+const kAddStatusWaiting = LinkText('कैशियर का इंतज़ार', 'Waiting for the cashier');
+const kAddStatusClaimed = LinkText('कैशियर आपकी रिक्वेस्ट देख रहे हैं', 'The cashier has your request');
+const kAddStatusClaimedLong =
+    LinkText('अभी तक नहीं जुड़ा। काउंटर पर पूछें।', 'Still not added. Please ask at the counter.');
+const kAddStatusNotAdded = LinkText('कैफ़े ये आइटम नहीं जोड़ सका', 'The café could not add these items');
+const kAddStatusExpired = LinkText('कैफ़े तक यह समय पर नहीं पहुँच सका। काउंटर पर पूछें या फिर भेजें।',
+    'The café did not get to this. Please ask at the counter, or send it again.');
+const kAddStatusSeeIt = LinkText('ऑर्डर में देखें (रीफ़्रेश)', 'Refresh to see it');
+
+LinkText addStatusAdded(int order) => LinkText('ऑर्डर #$order में जुड़ गया', 'Added to order #$order');
+LinkText addStatusNewOrder(int order) =>
+    LinkText('कैफ़े ने इसे नया ऑर्डर #$order बनाया', 'The café placed these as new order #$order');
+LinkText addStatusCode(String code) => LinkText('कोड $code', 'Code $code');
