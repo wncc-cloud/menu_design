@@ -9,6 +9,7 @@ import '../models/item_model.dart';
 import '../models/menu_snapshot_model.dart';
 import '../models/section_model.dart';
 import '../../../core/services/external_link_service.dart';
+import '../../order/presentation/widgets/my_order_chip.dart';
 import '../../order/providers/cart_provider.dart';
 import '../../order/providers/cafe_status_provider.dart';
 import '../../order/providers/last_order_provider.dart';
@@ -150,6 +151,7 @@ class _MenuPageState extends ConsumerState<MenuPage> {
                   const PopupLauncher(),
                   const _CafeClosedStrip(),
                   const _OrderReminderBanner(),
+                  const MyOrderChip(),
                   Expanded(
                     child: _MenuContent(
                       menu: menu,
