@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../firebase_options_dev.dart';
 import '../../menu/models/menu_snapshot_model.dart';
 import '../../menu/presentation/menu_provider.dart';
 import '../../menu/presentation/popup_logic.dart';
@@ -15,6 +16,7 @@ import '../sections/sections_provider.dart';
 import '../auth/auth_provider.dart';
 import '../menu_check/menu_check_tile.dart';
 import '../team/owner_tools_cards.dart';
+import 'dev_menu_load_button.dart';
 import 'menu_find_box.dart';
 import '../../shared/widgets/publish_banner.dart';
 
@@ -297,6 +299,7 @@ class DashboardPage extends ConsumerWidget {
                     icon: const Icon(Icons.download_outlined),
                     label: const Text('Export Menu JSON'),
                   ),
+                  if (kMenuDev) ...const [SizedBox(height: 8), DevMenuLoadButton()],
                   const SizedBox(height: 4),
                   Text(
                     'Downloads menu-backup-YYYY-MM-DD.json — save to your backups/ folder.',
