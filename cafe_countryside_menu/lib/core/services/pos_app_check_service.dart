@@ -30,7 +30,7 @@ class PosAppCheckService {
   /// exercised against dev's already-seeded data without ever touching
   /// prod. Defaults to `false` — omitting the flag (every real build)
   /// is byte-for-byte the same behavior as before this existed.
-  static const _useDevPos = bool.fromEnvironment('USE_DEV_POS');
+  static const _useDevPos = bool.fromEnvironment('USE_DEV_POS') || bool.fromEnvironment('MENU_DEV');
 
   // Registered via `firebase apps:create WEB "Cafe Countryside Menu
   // (self-order)" --project why-not-cafe-prod` (2026-08-29, mirrors the

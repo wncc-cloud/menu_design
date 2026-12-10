@@ -12,6 +12,7 @@ import 'package:flutter_web_plugins/url_strategy.dart';
 import 'core/logging/client_log.dart';
 import 'core/services/pos_app_check_service.dart';
 import 'firebase_options.dart';
+import 'firebase_options_dev.dart';
 import 'router.dart';
 
 /// Local-testing-only escape hatch, same flag/spirit as
@@ -82,7 +83,11 @@ Future<void> _start() async {
   usePathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
-    options: _useLocalEmulator ? _emulatorOptions : DefaultFirebaseOptions.currentPlatform,
+    options: _useLocalEmulator
+        ? _emulatorOptions
+        : kMenuDev
+            ? kDevWebOptions
+            : DefaultFirebaseOptions.currentPlatform,
   );
   if (_useLocalEmulator) {
     FirebaseFirestore.instance.useFirestoreEmulator('localhost', _firestoreEmulatorPort);
@@ -127,6 +132,10 @@ class CafeApp extends ConsumerWidget {
         useMaterial3: true,
       ),
       routerConfig: appRouter,
+      // The DEV site must never be mistaken for the live menu.
+      builder: kMenuDev
+          ? (context, child) => Banner(message: 'DEV', location: BannerLocation.topEnd, child: child!)
+          : null,
     );
   }
 }

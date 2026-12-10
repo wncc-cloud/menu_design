@@ -32,7 +32,7 @@ const _useLocalEmulator = bool.fromEnvironment('USE_FIREBASE_EMULATOR');
 /// already-seeded data. Defaults to `false` — omitting the flag (every
 /// real build) is byte-for-byte the same behavior as before this
 /// existed.
-const _useDevPos = bool.fromEnvironment('USE_DEV_POS');
+const _useDevPos = bool.fromEnvironment('USE_DEV_POS') || bool.fromEnvironment('MENU_DEV');
 
 /// Local testing against dev only: no App Check token (localhost cannot get one).
 /// Ignored unless USE_DEV_POS is also set, so it can never affect a prod build.

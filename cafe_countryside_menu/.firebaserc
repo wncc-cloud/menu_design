@@ -1,5 +1,6 @@
 {
   "projects": {
-    "default": "cafe-countryside-menu"
+    "default": "cafe-countryside-menu",
+    "dev": "cafe-countryside-menu-dev"
   }
 }
