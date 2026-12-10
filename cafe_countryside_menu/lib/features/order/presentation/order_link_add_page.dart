@@ -103,6 +103,28 @@ class _OrderLinkAddPageState extends ConsumerState<OrderLinkAddPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Container(
+                key: const Key('addon-cafe-confirms'),
+                width: double.infinity,
+                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF8E1),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFFF9A825), width: 2),
+                ),
+                child: const Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.hourglass_top, color: Color(0xFFF57F17)),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: LinkBoth(kAddCafeConfirms,
+                          style: TextStyle(fontSize: 16, color: Color(0xFF6D4C00), fontWeight: FontWeight.w800)),
+                    ),
+                  ],
+                ),
+              ),
               if (changes != null) ...[
                 for (final c in changes.changes)
                   Padding(
@@ -122,19 +144,6 @@ class _OrderLinkAddPageState extends ConsumerState<OrderLinkAddPage> {
                 ),
               const SizedBox(height: 8),
               Text(formatPaise(_total(lines)), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 12),
-              Container(
-                key: const Key('addon-cafe-confirms'),
-                width: double.infinity,
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFF8E1),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFFFFE082), width: 2),
-                ),
-                child: const LinkBoth(kAddCafeConfirms,
-                    style: TextStyle(fontSize: 14, color: Color(0xFF6D4C00), fontWeight: FontWeight.w700)),
-              ),
               const SizedBox(height: 8),
               const LinkBoth(kAddPrices, style: TextStyle(fontSize: 13)),
             ],

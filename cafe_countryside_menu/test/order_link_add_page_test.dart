@@ -592,7 +592,13 @@ void main() {
     for (final size in const [Size(320, 568), Size(360, 640), Size(390, 844)]) {
       testWidgets('${size.width.toInt()}x${size.height.toInt()}: "Add items" is on screen without scrolling', (tester) async {
         await pump(tester, at: orderLinkLocation(kLinkId), size: size);
-        expect(tester.getBottomLeft(find.byKey(const Key('link-add-items'))).dy, lessThanOrEqualTo(size.height));
+        final button = find.byKey(const Key('link-add-items'));
+        expect(find.text('Want something more? Order it from here'), findsOneWidget);
+        final before = tester.getTopLeft(button).dy;
+        expect(tester.getBottomLeft(button).dy, lessThan(size.height / 2), reason: 'in the top half');
+        await tester.drag(find.byType(SingleChildScrollView), const Offset(0, -400));
+        await tester.pump();
+        expect(tester.getTopLeft(button).dy, before, reason: 'pinned: scrolling does not move it');
         expect(tester.takeException(), isNull);
         await leave(tester);
       });
@@ -602,8 +608,8 @@ void main() {
         await pump(tester, size: size);
         await tap(tester, 'addon-plus-tea');
         await tap(tester, 'addon-send');
-        expect(find.text('Your order is received only after the café confirms it.'), findsOneWidget);
-        expect(find.text('कैफ़े के कन्फ़र्म करने पर ही आपका ऑर्डर लिया जाएगा।'), findsOneWidget);
+        expect(find.text('The cashier checks it first. Your order is confirmed only after the cashier says yes.'), findsOneWidget);
+        expect(find.text('पहले कैशियर देखेंगे। उनके हाँ कहने पर ही आपका ऑर्डर पक्का होगा।'), findsOneWidget);
         expect(tester.takeException(), isNull);
         await tap(tester, 'addon-confirm-back');
         await leave(tester);

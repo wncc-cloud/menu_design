@@ -55,8 +55,9 @@ const kAddUnavailable = LinkText('अभी उपलब्ध नहीं', 'N
 const kAddSend = LinkText('काउंटर पर भेजें', 'Send to the counter');
 const kAddSending = LinkText('भेज रहे हैं…', 'Sending…');
 const kAddConfirmTitle = LinkText('यह भेजें?', 'Send these items?');
-const kAddCafeConfirms = LinkText('कैफ़े के कन्फ़र्म करने पर ही आपका ऑर्डर लिया जाएगा।',
-    'Your order is received only after the café confirms it.', both: true);
+const kAddCafeConfirms = LinkText('पहले कैशियर देखेंगे। उनके हाँ कहने पर ही आपका ऑर्डर पक्का होगा।',
+    'The cashier checks it first. Your order is confirmed only after the cashier says yes.', both: true);
+const kLinkAddPrompt = LinkText('और कुछ चाहिए? यहीं से ऑर्डर करें', 'Want something more? Order it from here');
 const kAddBack = LinkText('वापस', 'Back');
 const kAddSendNow = LinkText('भेजें', 'Send');
 const kAddChangedTitle = LinkText('आपके आइटम बदल गए हैं', 'Your items have changed');

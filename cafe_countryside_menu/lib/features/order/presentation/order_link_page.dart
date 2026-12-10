@@ -47,7 +47,7 @@ class OrderLinkPage extends ConsumerWidget {
     final Widget body = switch (state.phase) {
       LinkPhase.loading => const _Message(spinner: true, text: kLinkLoading),
       LinkPhase.loaded => _OrderBody(
-          state: state, onRefresh: refresh, onAddItems: () => context.go(orderLinkAddLocation(linkId))),
+          state: state, onRefresh: refresh),
       LinkPhase.ended => const _Message(key: Key('link-ended'), icon: Icons.link_off, text: kLinkEndedText),
       LinkPhase.offline => _Message(
           key: const Key('link-offline'),
@@ -76,23 +76,32 @@ class OrderLinkPage extends ConsumerWidget {
         ),
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  OrderLinkAddOnStatusBlock(
-                    linkId: linkId,
-                    onRefreshOrder: state.phase == LinkPhase.loaded && state.canRefresh ? refresh : null,
+        child: Column(
+          children: [
+            // Outside the scrolling part: a customer sees at once that they can order from here.
+            if (state.phase == LinkPhase.loaded && state.showAddItems)
+              _AddItemsBar(onAddItems: () => context.go(orderLinkAddLocation(linkId))),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 480),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        OrderLinkAddOnStatusBlock(
+                          linkId: linkId,
+                          onRefreshOrder: state.phase == LinkPhase.loaded && state.canRefresh ? refresh : null,
+                        ),
+                        body,
+                      ],
+                    ),
                   ),
-                  body,
-                ],
+                ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -165,12 +174,51 @@ class _Message extends StatelessWidget {
   }
 }
 
+/// "You can order from here", with its button. Pinned under the title.
+class _AddItemsBar extends StatelessWidget {
+  final VoidCallback onAddItems;
+  const _AddItemsBar({required this.onAddItems});
+
+  @override
+  Widget build(BuildContext context) => Material(
+        key: const Key('link-add-bar'),
+        color: Colors.white,
+        elevation: 3,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const LinkBoth(kLinkAddPrompt,
+                      align: TextAlign.center,
+                      style: TextStyle(fontSize: 15, color: _darkGreen, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 8),
+                  FilledButton.icon(
+                    key: const Key('link-add-items'),
+                    onPressed: onAddItems,
+                    style: FilledButton.styleFrom(
+                        backgroundColor: _darkGreen, padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14)),
+                    icon: const Icon(Icons.add_circle_outline),
+                    label: const LinkBoth(kLinkAddItems,
+                        align: TextAlign.center,
+                        style: TextStyle(fontSize: 17, color: Colors.white, fontWeight: FontWeight.bold)),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
 class _OrderBody extends StatelessWidget {
   final OrderLinkState state;
   final VoidCallback onRefresh;
-  final VoidCallback onAddItems;
 
-  const _OrderBody({required this.state, required this.onRefresh, required this.onAddItems});
+  const _OrderBody({required this.state, required this.onRefresh});
 
   @override
   Widget build(BuildContext context) {
@@ -195,19 +243,6 @@ class _OrderBody extends StatelessWidget {
             decoration: BoxDecoration(color: _green, borderRadius: BorderRadius.circular(10)),
             child: const LinkBoth(kLinkOrderComplete,
                 align: TextAlign.center, style: TextStyle(fontSize: 18, color: Colors.white, fontWeight: FontWeight.bold)),
-          ),
-          const SizedBox(height: 12),
-        ],
-        // Above the bill, so a customer finds it without scrolling past their items.
-        if (state.showAddItems) ...[
-          FilledButton.icon(
-            key: const Key('link-add-items'),
-            onPressed: onAddItems,
-            style: FilledButton.styleFrom(
-                backgroundColor: _darkGreen, padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14)),
-            icon: const Icon(Icons.add_circle_outline),
-            label: const LinkBoth(kLinkAddItems,
-                align: TextAlign.center, style: TextStyle(fontSize: 17, color: Colors.white, fontWeight: FontWeight.bold)),
           ),
           const SizedBox(height: 12),
         ],
