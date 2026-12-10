@@ -6,7 +6,7 @@
 ._*
 
 # Custom folder icons
-Icon
+Icon
 
 # Volume root files
 .DocumentRevisions-V100
@@ -46,3 +46,5 @@ deploy_backups/sourcemaps/
 *Daily Backup*Orders*.csv
 /screencapture-*.png
 /gofullpage-*.png
+# Same for the DEV project build (buildweb-dev)
+cafe_countryside_menu/.firebase/hosting.YnVpbGRcd2ViLWRldg.cache
