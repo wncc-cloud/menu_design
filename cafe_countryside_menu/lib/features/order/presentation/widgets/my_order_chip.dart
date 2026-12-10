@@ -24,7 +24,7 @@ class MyOrderChip extends ConsumerWidget {
         child: ActionChip(
           key: const Key('my-order-chip'),
           avatar: const Icon(Icons.receipt_long_outlined, size: 18, color: Color(0xFF1B5E20)),
-          label: Text('${kLinkMyOrder.hi} · ${kLinkMyOrder.en}', overflow: TextOverflow.ellipsis),
+          label: Text(kLinkMyOrder.en, overflow: TextOverflow.ellipsis),
           labelStyle: const TextStyle(color: Color(0xFF1B5E20), fontWeight: FontWeight.bold, fontSize: 13),
           backgroundColor: const Color(0xFFE8F5E9),
           side: const BorderSide(color: Color(0xFFA5D6A7)),

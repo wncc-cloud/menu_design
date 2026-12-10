@@ -325,7 +325,7 @@ class _OrderStatusPageState extends ConsumerState<OrderStatusPage> {
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
                 ),
                 icon: const Icon(Icons.receipt_long_outlined),
-                label: Text('${kLinkSeeMyOrder.hi} · ${kLinkSeeMyOrder.en}', textAlign: TextAlign.center),
+                label: Text(kLinkSeeMyOrder.en, textAlign: TextAlign.center),
               ),
               const SizedBox(height: 16),
             ],

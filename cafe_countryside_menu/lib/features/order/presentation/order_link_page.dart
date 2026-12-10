@@ -72,7 +72,7 @@ class OrderLinkPage extends ConsumerWidget {
         foregroundColor: Colors.white,
         title: FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text('${kLinkTitle.hi} · ${kLinkTitle.en}', style: const TextStyle(fontWeight: FontWeight.bold)),
+          child: Text(kLinkTitle.en, style: const TextStyle(fontWeight: FontWeight.bold)),
         ),
       ),
       body: SafeArea(
@@ -99,7 +99,7 @@ class OrderLinkPage extends ConsumerWidget {
   }
 }
 
-/// Hindi, with the English under it.
+/// English; for a text marked [LinkText.both], Hindi with the English under it.
 class LinkBoth extends StatelessWidget {
   final LinkText text;
   final TextStyle style;
@@ -109,6 +109,7 @@ class LinkBoth extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!text.both) return Text(text.en, textAlign: align, style: style);
     final size = style.fontSize ?? 15;
     return Column(
       mainAxisSize: MainAxisSize.min,

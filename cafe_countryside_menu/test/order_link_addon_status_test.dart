@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:cafe_countryside_menu/core/services/browser_storage.dart';
 import 'package:cafe_countryside_menu/core/services/storage_providers.dart';
+import 'package:cafe_countryside_menu/features/order/presentation/order_link_strings.dart';
 import 'package:cafe_countryside_menu/features/order/models/order_link_addon.dart';
 import 'package:cafe_countryside_menu/features/order/presentation/order_link_page.dart';
 import 'package:cafe_countryside_menu/features/order/providers/order_link_addon_cart.dart';
@@ -117,6 +118,7 @@ void main() {
     sent();
     await open(tester);
     expect(says('Waiting for the cashier'), findsOneWidget);
+    expect(says(kAddStatusWaiting.hi), findsOneWidget);
     expect(says('Code AB23'), findsOneWidget);
     expect(says('Masala Chai × 2'), findsOneWidget);
     counter.requests[id] = doc(status: 'CLAIMED');
@@ -125,6 +127,7 @@ void main() {
     counter.requests[id] = doc(status: 'CLAIMED', addedTo: 105);
     await wait(tester, const Duration(seconds: 31));
     expect(says('Added to order #105'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'[ऀ-ॿ]')), findsNothing, reason: 'nothing left to wait for');
     final linkReads = counter.count('GET link');
     await tester.tap(find.byKey(const Key('addon-status-refresh-1')));
     await settle(tester);
@@ -149,6 +152,7 @@ void main() {
     counter.requests.remove(id);
     await wait(tester, const Duration(seconds: 31));
     expect(says('The café could not add these items'), findsOneWidget);
+    expect(says(kAddStatusNotAdded.hi), findsOneWidget);
     final after = reads();
     await wait(tester, const Duration(minutes: 5));
     expect(reads(), after);
@@ -218,6 +222,28 @@ void main() {
     await open(tester);
     expect(says('Waiting for the cashier'), findsOneWidget);
     expect(session.read(addOnCartKey(kLinkId)), isNull);
+    await leave(tester);
+  });
+
+  testWidgets('reload while sending: it had arrived but ran out unclaimed -> says so and keeps the items',
+      (tester) async {
+    records().put(record(status: AddOnStatus.unsent));
+    counter.requests[id] = doc();
+    const saved = '[{"menuItemId":"tea","name":"Masala Chai","unitPricePaise":7000,"quantity":2}]';
+    session.write(addOnCartKey(kLinkId), saved);
+    phone = start.add(const Duration(minutes: 20));
+    await open(tester);
+    expect(says('The café did not get to this'), findsOneWidget);
+    expect(session.read(addOnCartKey(kLinkId)), saved);
+    await leave(tester);
+  });
+
+  testWidgets('added: what was ASKED for is named as such, and the order is to be checked', (tester) async {
+    sent();
+    counter.requests[id] = doc(status: 'CLAIMED', addedTo: 105);
+    await open(tester);
+    expect(says('Added to order #105. Refresh to check the items.'), findsOneWidget);
+    expect(says('You asked for: Masala Chai × 2'), findsOneWidget);
     await leave(tester);
   });
 

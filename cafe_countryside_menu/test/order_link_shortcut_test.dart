@@ -56,7 +56,7 @@ void main() {
 
   testWidgets('a link from the last 6 hours: "My order" opens it', (tester) async {
     await _pump(tester, MemoryStore()..write(recentOrderLinkKey, _saved(const Duration(hours: 5, minutes: 59))));
-    expect(find.text('मेरा ऑर्डर · My order'), findsOneWidget);
+    expect(find.text('My order'), findsOneWidget);
     await tester.tap(_chip);
     await tester.pumpAndSettle();
     expect(find.text('LINK $kLinkId'), findsOneWidget);

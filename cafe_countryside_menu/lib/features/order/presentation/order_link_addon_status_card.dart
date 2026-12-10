@@ -80,7 +80,10 @@ class _Request extends StatelessWidget {
               children: [
                 LinkBoth(text, style: TextStyle(fontSize: 16, color: ink, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 4),
-                Text(record.summary, style: TextStyle(fontSize: 13, color: ink)),
+                if (record.status == AddOnStatus.added)
+                  LinkBoth(addStatusAsked(record.summary), style: TextStyle(fontSize: 13, color: ink))
+                else
+                  Text(record.summary, style: TextStyle(fontSize: 13, color: ink)),
                 if (record.status == AddOnStatus.waiting || record.status == AddOnStatus.claimed) ...[
                   const SizedBox(height: 2),
                   LinkBoth(addStatusCode(record.shortCode),

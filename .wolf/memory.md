@@ -1698,3 +1698,74 @@
 | 01:54 | Session end: 1 writes across 1 files (order_link_addon_repository.dart) | 25 reads | ~12846 tok |
 | 02:49 | Session end: 1 writes across 1 files (order_link_addon_repository.dart) | 26 reads | ~12846 tok |
 | 02:30 | Phase 25-pre D2 (steps 11-14) built, self-tested (971 tests, rules 65/146/15, mutation, e2e browser both apps); not pushed/tagged/deployed | cafe_countryside_menu order link add-on; billing plan docs | done | ~400k |
+| 03:03 | Session end: 1 writes across 1 files (order_link_addon_repository.dart) | 27 reads | ~12846 tok |
+
+## Session: 2026-12-04 04:26
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-04 04:29
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 04:54 | Created C:/Users/singh/AppData/Local/Temp/claude/s/444912842590/scratchpad/zz_review_d2_repro_test.dart | — | ~1840 |
+| 04:58 | Session end: 1 writes across 1 files (zz_review_d2_repro_test.dart) | 20 reads | ~3332 tok |
+| review | Reviewed phase25-pre D2 (8782f56..HEAD): flutter 971/0, rules 65+146+15/0, 2 defects reproduced, no code fixed (awaiting approval) | .wolf/buglog.json | reported | ~90k |
+| 05:05 | Session end: 1 writes across 1 files (zz_review_d2_repro_test.dart) | 20 reads | ~3332 tok |
+| fix | D2 review findings 1-3 fixed (failing tests first, mutation-checked), not committed | features/order add-on files + 3 test files | fixed | ~60k |
+| 05:58 | Session end: 1 writes across 1 files (zz_review_d2_repro_test.dart) | 21 reads | ~3332 tok |
+| 06:04 | Session end: 1 writes across 1 files (zz_review_d2_repro_test.dart) | 21 reads | ~3332 tok |
+| 06:13 | Session end: 1 writes across 1 files (zz_review_d2_repro_test.dart) | 21 reads | ~3332 tok |
+| 06:15 | Session end: 1 writes across 1 files (zz_review_d2_repro_test.dart) | 21 reads | ~3332 tok |
+
+## Session: 2026-12-05 18:38
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-05 18:38
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-05 19:19
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-05 01:58
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 02:05 | Validated Google Business phone-rejection advice (read-only: live site, raw HTML, Google docs); no code change, no deploy | index_html_contact_snippet.html, web/index.html | partly correct; recommendation given | ~60k |
+
+## Session: 2026-12-07 23:53
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-07 23:53
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-08 09:56
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-08 18:39
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-09 09:25
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-09 23:27
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|

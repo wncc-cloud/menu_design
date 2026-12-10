@@ -180,11 +180,11 @@ class OrderLinkAddOnRepository {
     for (final old in records.read().where((r) => !r.confirmed && r.contentHash != hash)) {
       final found = await lookup(linkId, old.requestId);
       if (found == null) return AddOnProblem.offline;
-      if (found.isOurs(linkId, old)) {
-        records.put(old.copyWith(status: AddOnStatus.waiting));
+      if (!found.isOurs(linkId, old)) {
+        records.remove(old);
+      } else if (_rememberStored(records, old, found)) {
         return AddOnProblem.earlierLanded;
       }
-      records.remove(old);
     }
 
     final saved = records.read();
@@ -225,8 +225,8 @@ class OrderLinkAddOnRepository {
         // Both tries dropped (logged). One of them might still have landed.
         final found = await lookup(linkId, requestId, quiet: true);
         if (found != null && found.isOurs(linkId, record)) {
-          arrived();
-          return null;
+          if (_rememberStored(records, record, found)) return null;
+          continue; // an earlier send that ran out: this one needs a new number
         }
         records.put(record);
         return AddOnProblem.offline;
@@ -238,8 +238,8 @@ class OrderLinkAddOnRepository {
           return AddOnProblem.offline;
         }
         if (found.isOurs(linkId, record)) {
-          arrived(); // an earlier try of ours had landed
-          return null;
+          if (_rememberStored(records, record, found)) return null; // an earlier try of ours had landed
+          continue; // it landed, but ran out unclaimed: send again under a new number
         }
         records.remove(record);
         if (found.data != null) continue; // somebody else has this number (G13)
@@ -250,8 +250,7 @@ class OrderLinkAddOnRepository {
       if (found == null) {
         records.put(record);
       } else if (found.isOurs(linkId, record)) {
-        arrived();
-        return null;
+        if (_rememberStored(records, record, found)) return null;
       } else {
         records.remove(record);
       }
@@ -259,6 +258,14 @@ class OrderLinkAddOnRepository {
     }
     _warn(orderLinkAddOnCreateSource, linkId, 'no free request number', 'cap', 'max=${view.maxAddOns}');
     return AddOnProblem.capReached;
+  }
+
+  /// Remembers what [found], our own stored request, is by now. False: it ran
+  /// out with nobody claiming it, so the café has nothing to act on.
+  bool _rememberStored(AddOnRecordStore records, AddOnRecord record, AddOnLookup found) {
+    final stored = followAddOn(record, found.data, serverNow())!;
+    records.put(stored);
+    return stored.status != AddOnStatus.expired;
   }
 
   /// One create, with one retry after a network drop or a wrong phone clock.

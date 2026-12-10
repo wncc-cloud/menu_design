@@ -71,7 +71,7 @@ void main() {
     final client = await _pump(tester, _Orders([_request(number: 105, linkId: kLinkId)]), [linkReply('valid')]);
     expect(client.requests, hasLength(1));
     expect(client.requests.single.url.path, endsWith('/orderLinks/$kLinkId'));
-    expect(find.text('मेरा ऑर्डर देखें · See my order'), findsOneWidget);
+    expect(find.text('See my order'), findsOneWidget);
     await tester.pump(const Duration(minutes: 1));
     expect(client.requests, hasLength(1));
     await tester.tap(_button);

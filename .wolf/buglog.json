@@ -2662,6 +2662,57 @@
       "related_bugs": [],
       "occurrences": 1,
       "last_seen": "2026-12-05"
+    },
+    {
+      "id": "bug-166",
+      "timestamp": "2026-12-04T23:34:42.363Z",
+      "error_message": "Order link add-on sent twice: status poll confirms an unconfirmed send while a second Send is in progress",
+      "file": "cafe_countryside_menu/lib/features/order/providers/order_link_add_page_provider.dart",
+      "root_cause": "submit() captures the cart, then the status controller marks the unsent record confirmed during the cafe/menu reads, so createAddOnRequest takes a new number",
+      "fix": "AddOnSendHold (per link): while Send is being worked on, dialogs included, the status check leaves unsent records alone; the add page says when a found request emptied the list",
+      "tags": [
+        "order-link",
+        "addon",
+        "race",
+        "duplicate",
+        "review"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-05T00:28:45.180Z"
+    },
+    {
+      "id": "bug-167",
+      "timestamp": "2026-12-04T23:34:42.363Z",
+      "error_message": "Order link add-on: re-sending an expired unconfirmed request is reported as sent",
+      "file": "cafe_countryside_menu/lib/features/order/data/order_link_addon_repository.dart",
+      "root_cause": "on 403/409 an existing document with our shortCode counts as success without checking its expiresAt or status",
+      "fix": "a stored request of ours that ran out unclaimed is remembered as expired and the items go under a new number; the status check no longer empties the list for it",
+      "tags": [
+        "order-link",
+        "addon",
+        "expiry",
+        "review"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-05T00:28:45.182Z"
+    },
+    {
+      "id": "bug-168",
+      "timestamp": "2026-12-05T00:28:45.183Z",
+      "error_message": "Order link add-on: a partly added request reads as fully added",
+      "file": "cafe_countryside_menu/lib/features/order/presentation/order_link_addon_status_card.dart",
+      "root_cause": "the cashier can untick lines, but the customer card showed Added over the whole requested list",
+      "fix": "wording: Refresh to check the items + \"You asked for: ...\"",
+      "tags": [
+        "order-link",
+        "addon",
+        "wording"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-05T00:28:45.183Z"
     }
   ]
 }

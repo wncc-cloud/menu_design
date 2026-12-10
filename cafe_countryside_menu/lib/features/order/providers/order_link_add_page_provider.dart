@@ -125,10 +125,12 @@ class OrderLinkAddPageController extends Notifier<AddPageState> {
     state = state.copyWith(sending: true);
     // Kept alive until the answer is in, even if the customer leaves the page.
     final alive = ref.keepAlive();
+    final release = ref.read(addOnSendHoldProvider(linkId)).hold();
     try {
       return await _submit(cart);
     } finally {
       if (ref.mounted && state.sending) state = state.copyWith(sending: false);
+      release();
       alive.close();
     }
   }

@@ -61,6 +61,10 @@ class _OrderLinkAddPageState extends ConsumerState<OrderLinkAddPage> {
   Future<void> _send() async {
     if (_asking) return;
     _asking = true;
+    // Held from the press until the answer, dialogs included. Leaving the page
+    // closes an open dialog, so this always ends.
+    final release = ref.read(addOnSendHoldProvider(linkId)).hold();
+    ref.read(addOnArrivedProvider(linkId).notifier).set(false);
     try {
       setState(() {
         _problem = null;
@@ -81,6 +85,7 @@ class _OrderLinkAddPageState extends ConsumerState<OrderLinkAddPage> {
       if (result is AddSubmitSent) return _back();
       if (result case AddSubmitProblem(:final problem)) setState(() => _problem = problem);
     } finally {
+      release();
       _asking = false;
     }
   }
@@ -155,6 +160,7 @@ class _OrderLinkAddPageState extends ConsumerState<OrderLinkAddPage> {
     // Opening this page after a reload in mid-send finds out whether it arrived
     // (and then stops offering the same items).
     ref.watch(orderLinkAddOnStatusProvider(linkId));
+    final arrived = ref.watch(addOnArrivedProvider(linkId));
     final ready = state.phase == AddPagePhase.ready;
 
     return Scaffold(
@@ -170,10 +176,10 @@ class _OrderLinkAddPageState extends ConsumerState<OrderLinkAddPage> {
         ),
         title: FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text('${kAddTitle.hi} · ${kAddTitle.en}', style: const TextStyle(fontWeight: FontWeight.bold)),
+          child: Text(kAddTitle.en, style: const TextStyle(fontWeight: FontWeight.bold)),
         ),
       ),
-      bottomNavigationBar: ready ? _bottomBar(state, cart) : null,
+      bottomNavigationBar: ready ? _bottomBar(state, cart, arrived) : null,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -254,7 +260,7 @@ class _OrderLinkAddPageState extends ConsumerState<OrderLinkAddPage> {
         key: const Key('addon-search'),
         decoration: InputDecoration(
           prefixIcon: const Icon(Icons.search),
-          hintText: '${kAddSearch.hi} · ${kAddSearch.en}',
+          hintText: kAddSearch.en,
           filled: true,
           fillColor: Colors.white,
           border: const OutlineInputBorder(),
@@ -274,7 +280,10 @@ class _OrderLinkAddPageState extends ConsumerState<OrderLinkAddPage> {
             available: item.isAvailableAt(now),
             full: full,
             enabled: !state.sending,
-            onAdd: () => ref.read(orderLinkAddOnCartProvider(linkId).notifier).add(item, maxLines: view.addOnMaxLines),
+            onAdd: () {
+              ref.read(addOnArrivedProvider(linkId).notifier).set(false);
+              ref.read(orderLinkAddOnCartProvider(linkId).notifier).add(item, maxLines: view.addOnMaxLines);
+            },
             onRemove: (q) => ref.read(orderLinkAddOnCartProvider(linkId).notifier).setQuantity(item.id, q - 1),
           ),
       ],
@@ -295,10 +304,13 @@ class _OrderLinkAddPageState extends ConsumerState<OrderLinkAddPage> {
     ];
   }
 
-  Widget _bottomBar(AddPageState state, List<OrderCartLine> cart) {
+  Widget _bottomBar(AddPageState state, List<OrderCartLine> cart, bool arrived) {
     final view = state.view!;
     final count = cart.fold(0, (n, l) => n + l.quantity);
-    final LinkText? problem = _nothingLeft
+    // First: an older "press Send again" must not outlive the items it was about.
+    final LinkText? problem = arrived && cart.isEmpty
+        ? kAddArrived
+        : _nothingLeft
         ? kAddNothingLeft
         : _problem != null
             ? addOnProblemText(_problem!, view.addOnMaxLines)

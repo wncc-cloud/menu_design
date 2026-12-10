@@ -6,6 +6,7 @@ import 'dart:convert';
 
 import 'package:cafe_countryside_menu/core/services/browser_storage.dart';
 import 'package:cafe_countryside_menu/core/services/storage_providers.dart';
+import 'package:cafe_countryside_menu/features/order/presentation/order_link_strings.dart';
 import 'package:cafe_countryside_menu/features/order/presentation/order_link_page.dart';
 import 'package:cafe_countryside_menu/features/order/providers/order_link_provider.dart';
 import 'package:cafe_countryside_menu/features/order/providers/recent_order_link.dart';
@@ -128,12 +129,12 @@ void main() {
     expect(y, [...y]..sort());
   });
 
-  testWidgets('page_delivered_marker: Delivered / Not delivered yet in English and Hindi', (tester) async {
+  testWidgets('page_delivered_marker: Delivered / Not delivered yet, English only', (tester) async {
     await pumpPage(tester, [linkReply('valid')]);
     expect(find.text('Delivered'), findsOneWidget);
-    expect(find.text('दिया गया'), findsOneWidget);
+    expect(find.text('दिया गया'), findsNothing);
     expect(find.text('Not delivered yet'), findsOneWidget);
-    expect(find.text('अभी नहीं दिया गया'), findsOneWidget);
+    expect(find.text('अभी नहीं दिया गया'), findsNothing);
   });
 
   // D2 added "Add items": it is offered only while the link takes more items
@@ -157,7 +158,6 @@ void main() {
   testWidgets('page_balance_state: the added money still owing', (tester) async {
     await pumpPage(tester, [linkReply('balance')]);
     expect(text('₹120 to pay at the counter'), findsOneWidget);
-    expect(text('काउंटर पर ₹120 देने हैं'), findsOneWidget);
     expect(find.byKey(const Key('link-unpaid')), findsNothing);
     expect(tester.widget<Text>(find.byKey(const Key('link-total-amount'))).data, '₹299.50');
   });
@@ -333,24 +333,36 @@ void main() {
     expect(store.read(recentOrderLinkKey), other);
   });
 
-  testWidgets('page_hindi: every screen carries Hindi', (tester) async {
+  // Owner, 2026-12-05: Hindi only where the customer waits or must act on an add-on; the order page is English.
+  testWidgets('page_english: no screen of the order page carries Hindi', (tester) async {
     final devanagari = RegExp(r'[ऀ-ॿ]');
     final expected = <Object, List<String>>{
-      linkReply('valid'): ['आपका ऑर्डर', 'ऑर्डर नंबर', 'टेबल 5', 'कुल', 'आख़िरी अपडेट', 'बंद होगा', 'रीफ़्रेश करें', 'रद्द'],
-      linkReply('unpaid'): ['पार्सल', 'अभी भुगतान नहीं हुआ'],
-      linkReply('discount'): ['छूट'],
-      linkReply('closed'): ['ऑर्डर पूरा हुआ'],
-      refusal(403): ['यह लिंक बंद हो चुका है'],
-      refusal(500): ['अभी ऑर्डर नहीं दिखा पा रहे', 'फिर कोशिश करें'],
+      linkReply('valid'): ['Your order', 'Order number', 'Table 5', 'Total', 'Last updated', 'Ends at', 'Refresh', 'Cancelled'],
+      linkReply('unpaid'): ['Takeaway', 'Not paid yet'],
+      linkReply('discount'): ['Discount'],
+      linkReply('closed'): ['Order complete'],
+      refusal(403): ['This link has ended'],
+      refusal(500): ["We can't show your order right now", 'Try again'],
     };
     for (final entry in expected.entries) {
       await pumpPage(tester, [entry.key]);
       final all = allText(tester);
-      expect(all, matches(devanagari));
+      expect(all, isNot(matches(devanagari)));
       for (final s in entry.value) {
         expect(all, contains(s));
       }
       await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  test('exactly the waiting and act-now add-on messages are also in Hindi', () {
+    for (final s in [kAddStatusUnsent, kAddStatusWaiting, kAddStatusClaimed, kAddStatusClaimedLong, kAddStatusNotAdded,
+        kAddStatusExpired, kAddOffline]) {
+      expect(s.both, isTrue, reason: s.en);
+    }
+    for (final s in [kLinkTitle, kLinkRefresh, kLinkEndedText, kLinkCafeClosed, kLinkAddItems, kAddSend, kAddFailed,
+        kAddStatusSeeIt, addStatusAdded(105), addStatusCode('AB23'), linkBalance('1')]) {
+      expect(s.both, isFalse, reason: s.en);
     }
   });
 

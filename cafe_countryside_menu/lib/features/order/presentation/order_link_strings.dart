@@ -1,12 +1,17 @@
 /// phase25-pre C — every text of the customer's order link, in Hindi and
-/// English. Both are shown together (owner, 2026-12-04): Hindi first, English
-/// under it. The Hindi is a draft for a Hindi speaker to check (Q10).
+/// English. Owner, 2026-12-05 (replaces "both everywhere" of 2026-12-04): only
+/// the texts marked `both` (the customer waits, or must act, on added items)
+/// show Hindi with the English under it; all others show English. The Hindi is
+/// a draft for a Hindi speaker to check (Q10).
 library;
 
 class LinkText {
   final String hi;
   final String en;
-  const LinkText(this.hi, this.en);
+
+  /// Shown in Hindi and English; otherwise only [en] is shown.
+  final bool both;
+  const LinkText(this.hi, this.en, {this.both = false});
 }
 
 const kLinkTitle = LinkText('आपका ऑर्डर', 'Your order');
@@ -59,11 +64,13 @@ const kAddNotAvailable = LinkText('अभी आइटम जोड़ना उ
 const kAddCapReached = LinkText('इस लिंक से और रिक्वेस्ट नहीं भेजी जा सकती। काउंटर पर ऑर्डर करें।',
     "This link can't take more requests. Please order at the counter.");
 const kAddOffline = LinkText('भेजना पक्का नहीं हुआ। इंटरनेट जाँचें और फिर भेजें: यह दो बार नहीं जाएगा।',
-    'We could not confirm it was sent. Check your internet and press Send again: it will not be sent twice.');
+    'We could not confirm it was sent. Check your internet and press Send again: it will not be sent twice.', both: true);
 const kAddFailed = LinkText('अभी भेज नहीं पाए। फिर कोशिश करें या काउंटर पर पूछें।',
     "We couldn't send this right now. Try again, or ask at the counter.");
 const kAddEarlierLanded = LinkText('आपकी पिछली रिक्वेस्ट कैफ़े तक पहुँच गई थी। पहले उसे देखें, फिर ज़रूरत हो तो भेजें।',
     'Your earlier request did reach the café. Check it first, then press Send again if you still need this.');
+const kAddArrived = LinkText('आपकी रिक्वेस्ट कैफ़े तक पहुँच गई थी। इसे दोबारा भेजने की ज़रूरत नहीं।',
+    'Your request did reach the café. There is no need to send it again.');
 const kAddNothingLeft = LinkText('चुने हुए आइटम अब उपलब्ध नहीं हैं।', 'The items you chose are no longer available.');
 const kAddMenuFailed = LinkText('मेन्यू नहीं खुल सका। फिर कोशिश करें।', "We couldn't open the menu. Try again.");
 
@@ -77,17 +84,20 @@ LinkText addPriceNow(String name, String from, String to) => LinkText('$name: $f
 LinkText addGone(String name) => LinkText('$name अब उपलब्ध नहीं', '$name is no longer available');
 
 const kAddStatusUnsent = LinkText('पक्का नहीं कि रिक्वेस्ट पहुँची। नहीं दिखे तो "आइटम जोड़ें" से फिर भेजें।',
-    'Not sure your request arrived. If this stays, open Add items and press Send again.');
-const kAddStatusWaiting = LinkText('कैशियर का इंतज़ार', 'Waiting for the cashier');
-const kAddStatusClaimed = LinkText('कैशियर आपकी रिक्वेस्ट देख रहे हैं', 'The cashier has your request');
+    'Not sure your request arrived. If this stays, open Add items and press Send again.', both: true);
+const kAddStatusWaiting = LinkText('कैशियर का इंतज़ार', 'Waiting for the cashier', both: true);
+const kAddStatusClaimed = LinkText('कैशियर आपकी रिक्वेस्ट देख रहे हैं', 'The cashier has your request', both: true);
 const kAddStatusClaimedLong =
-    LinkText('अभी तक नहीं जुड़ा। काउंटर पर पूछें।', 'Still not added. Please ask at the counter.');
-const kAddStatusNotAdded = LinkText('कैफ़े ये आइटम नहीं जोड़ सका', 'The café could not add these items');
+    LinkText('अभी तक नहीं जुड़ा। काउंटर पर पूछें।', 'Still not added. Please ask at the counter.', both: true);
+const kAddStatusNotAdded = LinkText('कैफ़े ये आइटम नहीं जोड़ सका', 'The café could not add these items', both: true);
 const kAddStatusExpired = LinkText('कैफ़े तक यह समय पर नहीं पहुँच सका। काउंटर पर पूछें या फिर भेजें।',
-    'The café did not get to this. Please ask at the counter, or send it again.');
+    'The café did not get to this. Please ask at the counter, or send it again.', both: true);
 const kAddStatusSeeIt = LinkText('ऑर्डर में देखें (रीफ़्रेश)', 'Refresh to see it');
 
-LinkText addStatusAdded(int order) => LinkText('ऑर्डर #$order में जुड़ गया', 'Added to order #$order');
-LinkText addStatusNewOrder(int order) =>
-    LinkText('कैफ़े ने इसे नया ऑर्डर #$order बनाया', 'The café placed these as new order #$order');
+// The cashier may add only some of what was asked, so neither says "all of it".
+LinkText addStatusAdded(int order) => LinkText(
+    'ऑर्डर #$order में जुड़ गया। आइटम देखने के लिए रीफ़्रेश करें।', 'Added to order #$order. Refresh to check the items.');
+LinkText addStatusNewOrder(int order) => LinkText('कैफ़े ने इसे नया ऑर्डर #$order बनाया। आइटम काउंटर पर जाँच लें।',
+    'The café placed these as new order #$order. Check the items at the counter.');
+LinkText addStatusAsked(String items) => LinkText('आपने माँगा था: $items', 'You asked for: $items');
 LinkText addStatusCode(String code) => LinkText('कोड $code', 'Code $code');

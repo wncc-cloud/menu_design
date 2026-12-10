@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-04T19:25:36.554Z
-> Files: 171 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-04T23:24:49.413Z
+> Files: 179 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ../../../../../../private/tmp/claude-502/-Users-wncc-Documents-development-projects-menu-design/5b8fb5be-2a0d-47f0-8346-dc05e8e6d13d/scratchpad/
 
@@ -208,17 +208,9 @@
 - `docs.mjs` — \` also gets \`Cache-Control: no-cache\`; a link path in any Bug Log text is masked. (~1752 tok)
 - `mutate.mjs` — Mutation check: break one guard, run the order link tests, expect a failure, (~1448 tok)
 
-## cafe_countryside_menu — order link add items (phase25-pre D2, 2026-12-05)
+## C:/Users/singh/AppData/Local/Temp/claude/s/444912842590/scratchpad/
 
-- `lib/features/order/data/order_link_addon_repository.dart` — café status read, createAddOnRequest (ids, retries, clock skew), request lookup (~3500 tok)
-- `lib/features/order/models/order_link_addon.dart` — AddOnRecord(+Store), AddOnProblem, followAddOn, poll timing (~2400 tok)
-- `lib/features/order/providers/order_link_add_page_provider.dart` — add page load and Send (~1600 tok)
-- `lib/features/order/providers/order_link_addon_cart.dart` — own cart per link (sessionStorage) (~800 tok)
-- `lib/features/order/providers/order_link_addon_repository_provider.dart`, `order_link_addon_sender.dart` — wiring (~400 tok)
-- `lib/features/order/providers/order_link_addon_status.dart` — follows sent requests (~900 tok)
-- `lib/features/order/presentation/order_link_add_page.dart` — /o/:linkId/add (~4200 tok)
-- `lib/features/order/presentation/order_link_addon_status_card.dart` — status block (~1300 tok)
-- `test/order_link_add_page_test.dart`, `order_link_addon_send_test.dart`, `order_link_addon_status_test.dart`, `support/order_link_addon_fixtures.dart` (FakeCounter)
+- `zz_review_d2_repro_test.dart` — Review repro tests for Increment D2. Each asserts the CORRECT behaviour, so a (~1840 tok)
 
 ## cafe_countryside_menu — order link (phase25-pre C, 2026-12-04)
 
@@ -230,6 +222,16 @@
 - `lib/features/order/presentation/widgets/my_order_chip.dart` — menu 'My order' chip (~350 tok)
 - `lib/features/order/providers/order_link_provider.dart` — page state: one read per open/Refresh, 3 s cooldown (~1100 tok)
 - `lib/features/order/providers/recent_order_link.dart` — last opened link (localStorage, 6 h) (~700 tok)
+
+## cafe_countryside_menu — order link add items (phase25-pre D2, 2026-12-05)
+
+- `lib/features/order/data/order_link_addon_repository.dart` — café status read, createAddOnRequest (ids, retries, clock skew), request lookup (~3500 tok)
+- `lib/features/order/models/order_link_addon.dart` — AddOnRecord(+Store), AddOnProblem, followAddOn, poll timing (~2400 tok)
+- `lib/features/order/presentation/order_link_add_page.dart` — /o/:linkId/add (~4200 tok)
+- `lib/features/order/presentation/order_link_addon_status_card.dart` — status block (~1300 tok)
+- `lib/features/order/providers/order_link_add_page_provider.dart` — add page load and Send (~1600 tok)
+- `lib/features/order/providers/order_link_addon_cart.dart` — own cart per link (sessionStorage) (~800 tok)
+- `lib/features/order/providers/order_link_addon_status.dart` — follows sent requests (~900 tok)
 
 ## cafe_countryside_menu/
 

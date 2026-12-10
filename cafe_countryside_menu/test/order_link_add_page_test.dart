@@ -52,6 +52,9 @@ late List<ItemModel> menu;
 late GoRouter router;
 late ProviderContainer app;
 
+/// Set to hold the fresh menu read back (a weak signal).
+Completer<void>? menuGate;
+
 Future<ProviderContainer> pump(WidgetTester tester,
     {String? at, Size size = const Size(480, 1800), double scale = 1, bool realSender = false}) async {
   tester.view.physicalSize = size;
@@ -64,7 +67,10 @@ Future<ProviderContainer> pump(WidgetTester tester,
     localStoreProvider.overrideWithValue(local),
     sessionStoreProvider.overrideWithValue(session),
     if (!realSender) orderLinkAddOnSenderProvider.overrideWithValue(sender),
-    addOnMenuFetchProvider.overrideWithValue(() async => menuOf(menu)),
+    addOnMenuFetchProvider.overrideWithValue(() async {
+      await menuGate?.future;
+      return menuOf(menu);
+    }),
   ]);
   addTearDown(c.dispose);
   await tester.pumpWidget(UncontrolledProviderScope(
@@ -112,6 +118,7 @@ void main() {
     session = MemoryStore();
     sender = RecordingSender();
     menu = [tea, water, soup, fries];
+    menuGate = null;
   });
 
   group('the button on the order page', () {
@@ -445,6 +452,128 @@ void main() {
       await send(tester);
       expect(find.textContaining("This link can't take more requests. Please order at the counter."), findsOneWidget);
       expect(find.textContaining('waiting'), findsNothing);
+      await leave(tester);
+    });
+  });
+
+  // A request that reached the café although the phone never heard so: the
+  // background status check may find that out at any moment.
+  group('addon_retry_after_drop_same_id: found out while Send is pressed again', () {
+    const id = '${kLinkId}_1';
+    const chosenTea = '[{"menuItemId":"tea","name":"Masala Chai","unitPricePaise":7000,"quantity":1}]';
+
+    /// The add page after "we could not confirm it was sent": the first status
+    /// look failed too, so the next one is due in 60 s; 56 of them have passed.
+    Future<void> unconfirmed(WidgetTester tester, {String cart = chosenTea}) async {
+      final now = DateTime.now().toUtc();
+      final expires = now.add(const Duration(minutes: 10));
+      AddOnRecordStore(local, kLinkId).put(AddOnRecord(
+          requestId: id,
+          shortCode: 'AB23',
+          contentHash: 'tea*1',
+          orderNumber: 105,
+          summary: 'Masala Chai × 1',
+          status: AddOnStatus.unsent,
+          expiresAt: expires,
+          savedAt: now));
+      counter.requests[id] = {
+        'shortCode': 'AB23',
+        'addOnLinkId': kLinkId,
+        'status': 'PENDING',
+        'expiresAt': expires,
+        'linkedOrderNumber': null,
+      };
+      session.write(addOnCartKey(kLinkId), cart);
+      counter.dropRequestReads = 1;
+      await pump(tester, realSender: true);
+      await tester.pump(const Duration(seconds: 56));
+      await settle(tester);
+    }
+
+    testWidgets('during the café and menu reads: still one request', (tester) async {
+      await unconfirmed(tester);
+      final gate = Completer<void>();
+      menuGate = gate;
+      await tap(tester, 'addon-send');
+      await tap(tester, 'addon-confirm-send');
+      await tester.pump(const Duration(seconds: 6)); // the status look is due
+      await settle(tester);
+      gate.complete();
+      await settle(tester);
+      expect(counter.requests.keys, [id]);
+      expect(router.state.uri.path, '/o/$kLinkId', reason: 'it is with the café');
+      expect(session.read(addOnCartKey(kLinkId)), isNull);
+      await leave(tester);
+    });
+
+    testWidgets('while the confirm dialog is open: Send still answers, with one request', (tester) async {
+      await unconfirmed(tester);
+      await tap(tester, 'addon-send');
+      await tester.pump(const Duration(seconds: 6));
+      await settle(tester);
+      await tap(tester, 'addon-confirm-send');
+      expect(counter.requests.keys, [id]);
+      expect(router.state.uri.path, '/o/$kLinkId');
+      await leave(tester);
+    });
+
+    testWidgets('with other items chosen: the customer is told first, nothing more is sent', (tester) async {
+      await unconfirmed(tester, cart: chosenTea.replaceFirst('"quantity":1', '"quantity":3'));
+      final gate = Completer<void>();
+      menuGate = gate;
+      await tap(tester, 'addon-send');
+      await tap(tester, 'addon-confirm-send');
+      await tester.pump(const Duration(seconds: 6));
+      await settle(tester);
+      gate.complete();
+      await settle(tester);
+      expect(counter.requests.keys, [id]);
+      expect(find.textContaining('Your earlier request did reach the café'), findsOneWidget);
+      await leave(tester);
+    });
+
+    testWidgets('leaving the page during the reads: still one request', (tester) async {
+      await unconfirmed(tester);
+      final gate = Completer<void>();
+      menuGate = gate;
+      await tap(tester, 'addon-send');
+      await tap(tester, 'addon-confirm-send');
+      await tap(tester, 'addon-back');
+      await tester.pump(const Duration(seconds: 1)); // the page is gone
+      await settle(tester);
+      expect(find.byKey(const Key('addon-menu')), findsNothing);
+      await tester.pump(const Duration(seconds: 6));
+      await settle(tester);
+      gate.complete();
+      await settle(tester);
+      expect(counter.requests.keys, [id]);
+      expect(AddOnRecordStore(local, kLinkId).read().single.status, AddOnStatus.waiting);
+      await leave(tester);
+    });
+
+    testWidgets('leaving with the dialog open does not stop the status check', (tester) async {
+      await unconfirmed(tester);
+      await tap(tester, 'addon-send');
+      router.go(orderLinkLocation(kLinkId));
+      await settle(tester);
+      await tester.pump(const Duration(seconds: 1));
+      await settle(tester);
+      expect(find.byKey(const Key('addon-menu')), findsNothing);
+      expect(find.byKey(const Key('addon-confirm')), findsNothing);
+      await tester.pump(const Duration(seconds: 61));
+      await settle(tester);
+      expect(AddOnRecordStore(local, kLinkId).read().single.status, AddOnStatus.waiting);
+      await leave(tester);
+    });
+
+    testWidgets('found before Send is pressed: the page says why the items are gone', (tester) async {
+      await unconfirmed(tester);
+      await tester.pump(const Duration(seconds: 6));
+      await settle(tester);
+      expect(session.read(addOnCartKey(kLinkId)), isNull);
+      expect(find.textContaining('Your request did reach the café'), findsOneWidget);
+      await tap(tester, 'addon-plus-tea');
+      expect(find.textContaining('Your request did reach the café'), findsNothing);
       await leave(tester);
     });
   });

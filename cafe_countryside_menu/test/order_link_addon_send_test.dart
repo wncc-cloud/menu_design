@@ -141,6 +141,56 @@ void main() {
     expect(counter.requests.keys, [id(1)]);
   });
 
+  // The first send landed, the phone never heard, and nobody claimed it in time.
+  Future<Phone> expiredUnconfirmed() async {
+    final a = Phone();
+    final view = await linkRepoFor(counter).fetchOrderLink(kLinkId);
+    final now = phone;
+    final expires = now.add(const Duration(minutes: 10));
+    records().put(AddOnRecord(
+        requestId: id(1),
+        shortCode: 'AB23',
+        contentHash: addOnContentHash(const [chai]),
+        orderNumber: view.orderNumber,
+        summary: 'Masala Chai × 2',
+        status: AddOnStatus.unsent,
+        expiresAt: expires,
+        savedAt: now));
+    counter.requests[id(1)] = {
+        'shortCode': 'AB23',
+        'addOnLinkId': kLinkId,
+        'status': 'PENDING',
+        'expiresAt': expires,
+        'linkedOrderNumber': null,
+      };
+    phone = phone.add(const Duration(minutes: 20));
+    return a;
+  }
+
+  test('addon_request_expired: sending again after the first one ran out sends a NEW request', () async {
+    final a = await expiredUnconfirmed();
+    expect(await a.send(const [chai]), isNull);
+    expect(counter.requests.keys, [id(1), id(2)]);
+    final fresh = counter.requests[id(2)]!;
+    expect((fresh['expiresAt'] as DateTime).isAfter(counter.serverNow), isTrue);
+    expect(fresh['shortCode'], isNot('AB23'));
+    expect({for (final r in a.saved) r.number: r.status}, {1: AddOnStatus.expired, 2: AddOnStatus.waiting});
+  });
+
+  test('addon_request_expired: no answer at all for the re-send is not "sent" because of the old one', () async {
+    final a = await expiredUnconfirmed();
+    final view = await linkRepoFor(counter).fetchOrderLink(kLinkId);
+    counter.dropCreatesBeforeSaving = 4;
+    expect(await a.sendWith(view, const [chai]), AddOnProblem.offline);
+    expect(counter.requests.keys, [id(1)]);
+  });
+
+  test('addon_request_expired: other items after the first one ran out are sent, with no "it did arrive"', () async {
+    final a = await expiredUnconfirmed();
+    expect(await a.send(const [water]), isNull);
+    expect(counter.requests.keys, [id(1), id(2)]);
+  });
+
   test('addon_retry_after_drop_same_id: saved but the answer lost -> found again, one request', () async {
     counter.dropCreatesAfterSaving = 1;
     final a = Phone();

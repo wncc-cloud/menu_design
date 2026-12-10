@@ -13,6 +13,41 @@ import '../models/order_link_addon.dart';
 import 'order_link_addon_cart.dart';
 import 'order_link_addon_repository_provider.dart';
 
+/// Held while Send is being worked on for a link. Until it is over, an
+/// unconfirmed send is settled by Send itself: a status look that found it in
+/// the middle would let the same items go out under a second number.
+class AddOnSendHold {
+  int _holds = 0;
+  bool get held => _holds > 0;
+
+  /// Returns the release; calling that twice releases once.
+  void Function() hold() {
+    _holds++;
+    var released = false;
+    return () {
+      if (!released) _holds--;
+      released = true;
+    };
+  }
+}
+
+final addOnSendHoldProvider = Provider.family<AddOnSendHold, String>((ref, linkId) => AddOnSendHold());
+
+/// True after a status look found that an earlier send had arrived and took its
+/// items off the add page, so that page can say why they are gone.
+class AddOnArrived extends Notifier<bool> {
+  AddOnArrived(this.linkId);
+
+  final String linkId;
+
+  @override
+  bool build() => false;
+
+  void set(bool value) => state = value;
+}
+
+final addOnArrivedProvider = NotifierProvider.autoDispose.family<AddOnArrived, bool, String>(AddOnArrived.new);
+
 class OrderLinkAddOnStatusController extends Notifier<List<AddOnRecord>> {
   OrderLinkAddOnStatusController(this.linkId);
 
@@ -70,17 +105,20 @@ class OrderLinkAddOnStatusController extends Notifier<List<AddOnRecord>> {
         .firstOrNull;
     // Changed while we were reading (a send just finished): the next look decides.
     if (current == null || current.status != asked.status) return;
+    if (!current.confirmed && ref.read(addOnSendHoldProvider(linkId)).held) return;
     final updated = followAddOn(current, data, serverNow);
     if (updated == null) {
       _store.remove(current);
       return;
     }
     _store.put(updated);
-    if (!current.confirmed && updated.confirmed) {
-      // It had arrived after all: the same items are not offered again.
+    if (!current.confirmed && updated.confirmed && updated.status != AddOnStatus.expired) {
+      // It had arrived after all: the same items are not offered again. (One
+      // that ran out unclaimed keeps them, to be sent again.)
       final cart = ref.read(orderLinkAddOnCartProvider(linkId));
       if (addOnContentHash(cart) == updated.contentHash) {
         ref.read(orderLinkAddOnCartProvider(linkId).notifier).clear();
+        ref.read(addOnArrivedProvider(linkId).notifier).set(true);
       }
     }
   }
