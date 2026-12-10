@@ -198,6 +198,23 @@ class _OrderBody extends StatelessWidget {
           ),
           const SizedBox(height: 12),
         ],
+        // Above the bill, so a customer finds it without scrolling past their items.
+        if (state.showAddItems) ...[
+          FilledButton.icon(
+            key: const Key('link-add-items'),
+            onPressed: onAddItems,
+            style: FilledButton.styleFrom(
+                backgroundColor: _darkGreen, padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14)),
+            icon: const Icon(Icons.add_circle_outline),
+            label: const LinkBoth(kLinkAddItems,
+                align: TextAlign.center, style: TextStyle(fontSize: 17, color: Colors.white, fontWeight: FontWeight.bold)),
+          ),
+          const SizedBox(height: 12),
+        ],
+        if (state.showCafeClosed) ...[
+          const _Note(key: Key('link-cafe-closed'), icon: Icons.storefront_outlined, text: kLinkCafeClosed),
+          const SizedBox(height: 12),
+        ],
         _Card(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -217,22 +234,6 @@ class _OrderBody extends StatelessWidget {
         if (v.balancePaise > 0) ...[
           const SizedBox(height: 12),
           _Note(key: const Key('link-balance'), icon: Icons.point_of_sale_outlined, text: linkBalance(formatPaise(v.balancePaise))),
-        ],
-        if (state.showAddItems) ...[
-          const SizedBox(height: 16),
-          FilledButton.icon(
-            key: const Key('link-add-items'),
-            onPressed: onAddItems,
-            style: FilledButton.styleFrom(
-                backgroundColor: _darkGreen, padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14)),
-            icon: const Icon(Icons.add_circle_outline),
-            label: const LinkBoth(kLinkAddItems,
-                align: TextAlign.center, style: TextStyle(fontSize: 17, color: Colors.white, fontWeight: FontWeight.bold)),
-          ),
-        ],
-        if (state.showCafeClosed) ...[
-          const SizedBox(height: 12),
-          const _Note(key: Key('link-cafe-closed'), icon: Icons.storefront_outlined, text: kLinkCafeClosed),
         ],
         const SizedBox(height: 16),
         LinkBoth(linkUpdated(formatIstTime(v.fetchedAt)), align: TextAlign.center, style: const TextStyle(fontSize: 14)),

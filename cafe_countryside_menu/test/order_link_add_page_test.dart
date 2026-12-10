@@ -587,4 +587,28 @@ void main() {
     expect(logs, isEmpty);
     PosAppCheckService.debugReset();
   });
+
+  group('layout on a small phone', () {
+    for (final size in const [Size(320, 568), Size(360, 640), Size(390, 844)]) {
+      testWidgets('${size.width.toInt()}x${size.height.toInt()}: "Add items" is on screen without scrolling', (tester) async {
+        await pump(tester, at: orderLinkLocation(kLinkId), size: size);
+        expect(tester.getBottomLeft(find.byKey(const Key('link-add-items'))).dy, lessThanOrEqualTo(size.height));
+        expect(tester.takeException(), isNull);
+        await leave(tester);
+      });
+
+      testWidgets('${size.width.toInt()}x${size.height.toInt()}: the confirm box says the café decides, in both languages',
+          (tester) async {
+        await pump(tester, size: size);
+        await tap(tester, 'addon-plus-tea');
+        await tap(tester, 'addon-send');
+        expect(find.text('Your order is received only after the café confirms it.'), findsOneWidget);
+        expect(find.text('कैफ़े के कन्फ़र्म करने पर ही आपका ऑर्डर लिया जाएगा।'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await tap(tester, 'addon-confirm-back');
+        await leave(tester);
+      });
+    }
+  });
+
 }
