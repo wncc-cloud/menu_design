@@ -41,6 +41,26 @@ class FakeDraftRepository implements DraftRepository {
 
   FakeDraftRepository({this.draft, this.snapshot});
 
+  /// Fix plan step 12: the live sold-out list (menu/availability) and the calls that changed it.
+  Set<String> soldOut = {};
+  final _soldCtl = StreamController<Set<String>>.broadcast();
+  final List<String> soldOutCalls = [];
+  int liveMenuWrites = 0;
+
+  @override
+  Stream<Set<String>> watchSoldOut() async* {
+    yield soldOut;
+    yield* _soldCtl.stream;
+  }
+
+  @override
+  Future<void> setSoldOut(String itemId, {required bool soldOut, required String adminUid}) async {
+    if (throwOnLive != null) throw throwOnLive!;
+    soldOutCalls.add('$itemId=$soldOut');
+    this.soldOut = soldOut ? {...this.soldOut, itemId} : ({...this.soldOut}..remove(itemId));
+    _soldCtl.add(this.soldOut);
+  }
+
   void emit() {
     _draftCtl.add(draft);
     _snapCtl.add(snapshot);
@@ -106,6 +126,7 @@ class FakeDraftRepository implements DraftRepository {
   @override
   Future<void> setAvailabilityLive(String itemId, bool available) async {
     if (throwOnLive != null) throw throwOnLive!;
+    liveMenuWrites++;
     DraftData flip(DraftData d) => d.copyWith(items: [for (final i in d.items) i.id == itemId ? i.copyWith(available: available) : i]);
     if (draft != null) draft = flip(draft!);
     if (snapshot != null) snapshot = flip(snapshot!);

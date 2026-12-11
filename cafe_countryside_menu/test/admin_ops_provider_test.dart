@@ -227,6 +227,42 @@ void main() {
       expect(container.read(editNoticeProvider), AdminCopy.couldNotSave);
     });
 
+    group('fix plan step 12: the sold-out switch writes only menu/availability', () {
+      test('staff marks an item sold out and back: only the list changes, never the menu', () async {
+        container.read(adminState.notifier).setRole(AdminRole.staff);
+        await ready();
+        container.listen(draftStreamProvider, (_, _) {});
+        await container.read(draftStreamProvider.future);
+        expect(await notifier().toggleItemAvailable('a1'), isFalse);
+        expect(await notifier().toggleItemAvailable('a1'), isTrue);
+        expect(repo.soldOutCalls, ['a1=true', 'a1=false']);
+        expect(repo.liveMenuWrites, 0);
+        expect(repo.draft!.items.firstWhere((i) => i.id == 'a1').available, isTrue, reason: 'draft untouched');
+      });
+
+      test('staff cannot turn on an item switched off in the menu itself: a notice, nothing written', () async {
+        container.read(adminState.notifier).setRole(AdminRole.staff);
+        repo.editItem('a1', (i) => i.copyWith(available: false));
+        await ready();
+        container.listen(draftStreamProvider, (_, _) {});
+        await container.read(draftStreamProvider.future);
+        expect(await notifier().toggleItemAvailable('a1'), isNull);
+        expect(container.read(editNoticeProvider), AdminCopy.offInMenuItself);
+        expect(repo.soldOutCalls, isEmpty);
+        expect(repo.liveMenuWrites, 0);
+      });
+
+      test('the owner can: the list is cleared and the menu turned on', () async {
+        repo.editItem('a1', (i) => i.copyWith(available: false));
+        await ready();
+        container.listen(draftStreamProvider, (_, _) {});
+        await container.read(draftStreamProvider.future);
+        expect(await notifier().toggleItemAvailable('a1'), isTrue);
+        expect(repo.soldOutCalls, ['a1=false']);
+        expect(repo.liveMenuWrites, 1);
+      });
+    });
+
     test('undo with nothing to undo is a no-op', () async {
       await ready();
       expect((await notifier().undoLastOp()).status, OpStatus.nothing);
@@ -255,7 +291,8 @@ void main() {
       await ready();
       await notifier().moveSelected(['a1'], 'b');
       container.listen(draftStreamProvider, (_, _) {}); // publish reads the live draft stream
-      await container.read(draftStreamProvider.future);
+      container.listen(draftStreamProvider, (_, _) {});
+        await container.read(draftStreamProvider.future);
       await notifier().publishMenu();
       expect(repo.publishCalls, 1);
       expect(container.read(lastOpUndoProvider), isNull);
@@ -265,7 +302,8 @@ void main() {
       await ready();
       await notifier().moveSelected(['a1'], 'b');
       container.listen(draftStreamProvider, (_, _) {});
-      await container.read(draftStreamProvider.future);
+      container.listen(draftStreamProvider, (_, _) {});
+        await container.read(draftStreamProvider.future);
       repo.throwOnPublish = Exception('offline');
       await notifier().publishMenu();
       expect(container.read(lastOpUndoProvider), isNotNull, reason: 'nothing was published');
@@ -332,4 +370,6 @@ class _AdminState extends Notifier<AdminModel?> {
   @override
   AdminModel? build() => tAdmin(AdminRole.owner);
   void signOut() => state = null;
+  void setRole(AdminRole r) => state = tAdmin(r);
 }
+

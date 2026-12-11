@@ -287,6 +287,7 @@ class _ItemsPageState extends ConsumerState<ItemsPage> {
   @override
   Widget build(BuildContext context) {
     final draftAsync = ref.watch(draftStreamProvider);
+    final soldOut = ref.watch(soldOutIdsProvider).asData?.value ?? const <String>{}; // fix plan step 12
     final canManage =
         ref.watch(permissionServiceProvider)?.canManageItems ?? false;
     // 1a-F: the owner's off switch hides Select mode (and with it every bulk
@@ -502,7 +503,10 @@ class _ItemsPageState extends ConsumerState<ItemsPage> {
                               padding: const EdgeInsets.all(8),
                               itemCount: visibleItems.length,
                               itemBuilder: (context, index) {
-                                final item = visibleItems[index];
+                                // Fix plan step 12: show the live state (menu on, and not in the sold-out list).
+                                final raw = visibleItems[index];
+                                final live = liveAvailable(raw, soldOut);
+                                final item = live == raw.available ? raw : raw.copyWith(available: live);
                                 final sectionName = item.sectionId == chefOnlySectionId
                                     ? '🍳 Chef Special only'
                                     : sections

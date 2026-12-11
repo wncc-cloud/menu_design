@@ -63,6 +63,10 @@ class AdminCopy {
   static const duplicateSectionWarning = 'Another section already has this name.';
   static const savedLine = 'Saved';
   static const couldNotSave = "Couldn't save — check your connection. Nothing was changed.";
+
+  /// Fix plan step 12: staff may mark sold out, but an item switched off in the menu itself needs owner/manager.
+  static const offInMenuItself =
+      'This item is switched off in the menu itself. Ask the owner or a manager to turn it on.';
   static const toolsOffNote =
       'Bulk & quick-edit tools are switched off in Settings. Use Edit on the Items or Sections page to change this.';
   static const couldNotPublish ="Couldn't publish — check your connection. Customers still see the old menu.";

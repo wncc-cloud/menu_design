@@ -39,7 +39,12 @@ class _ItemCardState extends ConsumerState<ItemCard> {
 
   void _addToCart() {
     HapticFeedback.lightImpact();
-    ref.read(cartProvider.notifier).addItem(widget.item);
+    if (!ref.read(cartProvider.notifier).addItem(widget.item)) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(content: Text(kCartFullMessage), behavior: SnackBarBehavior.floating));
+      return;
+    }
     setState(() => _pulseKey++);
     if (widget.inPopup) return;
     ScaffoldMessenger.of(context)

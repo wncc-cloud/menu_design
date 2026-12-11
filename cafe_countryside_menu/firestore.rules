@@ -30,7 +30,15 @@ service cloud.firestore {
       // lastPublishedDraft is the draft exactly as last published (it keeps
       // hidden items and prices) — admins only, never public.
       allow read: if docId != 'lastPublishedDraft' || isAdmin();
-      allow write: if isAdmin();
+      // Fix plan step 12: only owner and manager write the menu (prices). Staff keep the live sold-out switch,
+      // which writes only menu/availability below.
+      allow write: if docId != 'availability' && isOwnerOrManager();
+      allow create, update: if docId == 'availability' && isAdmin()
+        && request.resource.data.keys().hasOnly(['soldOut', 'updatedAt', 'updatedBy'])
+        && request.resource.data.soldOut is list
+        && request.resource.data.soldOut.size() <= 1500
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.uid;
     }
 
     match /businesses/{docId} {
@@ -38,9 +46,10 @@ service cloud.firestore {
       allow write: if isOwnerOrManager();
     }
 
-    // Admins only: draft is never public
+    // Admins only: draft is never public. Fix plan step 12: only owner and manager write it.
     match /menuDraft/{docId} {
-      allow read, write: if isAdmin();
+      allow read: if isAdmin();
+      allow write: if isOwnerOrManager();
     }
 
     // ---- Bug Logs (clientLogs) ------------------------------------------

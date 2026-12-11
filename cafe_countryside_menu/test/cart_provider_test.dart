@@ -25,6 +25,19 @@ void main() {
 
   tearDown(() => container.dispose());
 
+  // fix plan step 9: the database takes at most 30 different items in one order.
+  test('a 31st different item is refused (addItem returns false); more of an item already in the cart is fine', () {
+    final notifier = container.read(cartProvider.notifier);
+    for (var i = 0; i < kMaxCartLines; i++) {
+      expect(notifier.addItem(ItemModel(id: 'x$i', sectionId: 's', name: 'Item $i', price: 10.0)), isTrue);
+    }
+    expect(notifier.addItem(const ItemModel(id: 'x99', sectionId: 's', name: 'One too many', price: 10.0)), isFalse);
+    expect(container.read(cartProvider), hasLength(kMaxCartLines));
+    expect(notifier.addItem(const ItemModel(id: 'x0', sectionId: 's', name: 'Item 0', price: 10.0)), isTrue);
+    expect(container.read(cartProvider).first.quantity, 2);
+    expect(kMaxCartLines, 30);
+  });
+
   test('starts empty', () {
     expect(container.read(cartProvider), isEmpty);
   });

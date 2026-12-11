@@ -6,6 +6,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../menu/models/item_model.dart';
 import '../../menu/models/menu_snapshot_model.dart';
 import '../../menu/models/section_model.dart';
+import '../../menu/models/sold_out.dart';
 import '../models/draft_data.dart';
 import '../models/draft_diff.dart';
 import '../models/draft_item_model.dart';
@@ -127,6 +128,25 @@ class DraftRepository {
       }
       if (newDraftItems != null) tx.update(_draftRef, {'items': newDraftItems});
       if (newSnapItems != null) tx.update(_snapshotRef, {'items': newSnapItems});
+    });
+  }
+
+  /// Fix plan step 12: the live sold-out list (any admin role may write it; only owner and manager may write
+  /// the menu and the draft).
+  DocumentReference<Map<String, dynamic>> get _availabilityRef =>
+      _firestore.collection(AppConstants.menuCollection).doc(availabilityDocId);
+
+  Stream<Set<String>> watchSoldOut() => _availabilityRef.snapshots().map((s) => soldOutIdsFrom(s.data()));
+
+  /// Marks [itemId] sold out (or available again) in `menu/availability` only.
+  Future<void> setSoldOut(String itemId, {required bool soldOut, required String adminUid}) {
+    return _firestore.runTransaction((tx) async {
+      final snap = await tx.get(_availabilityRef);
+      tx.set(_availabilityRef, {
+        'soldOut': nextSoldOut(soldOutIdsFrom(snap.data()), itemId, soldOut: soldOut),
+        'updatedAt': FieldValue.serverTimestamp(),
+        'updatedBy': adminUid,
+      });
     });
   }
 

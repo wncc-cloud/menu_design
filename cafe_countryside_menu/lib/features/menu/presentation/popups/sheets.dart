@@ -273,7 +273,13 @@ class _ItemDetailSheetState extends ConsumerState<ItemDetailSheet> {
         bar = FilledButton(
           style: FilledButton.styleFrom(
               backgroundColor: const Color(0xFF2E7D32), minimumSize: const Size.fromHeight(48)),
-          onPressed: () => ref.read(cartProvider.notifier).addItem(item),
+          onPressed: () {
+            if (!ref.read(cartProvider.notifier).addItem(item)) {
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(const SnackBar(content: Text(kCartFullMessage)));
+            }
+          },
           child: Row(children: [
             const Expanded(child: Text('Add to cart')),
             Text(item.formattedPrice),

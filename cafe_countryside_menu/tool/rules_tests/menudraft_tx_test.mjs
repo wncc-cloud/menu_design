@@ -51,10 +51,12 @@ const ok = (name, cond, extra = '') => { if (cond) { pass++; console.log(`  PASS
 await fetch(`http://${HOST}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' });
 await seed('admins/owner1', { active: B(true), role: S('owner') });
 await seed('admins/staff1', { active: B(true), role: S('staff') });
+await seed('admins/manager1', { active: B(true), role: S('manager') });
 const resetDraft = () => seed('menuDraft/data', { items: items('a', 'b'), updatedBy: S('seed'), lastPublishedAt: { timestampValue: '2026-01-01T00:00:00Z' } });
 
 console.log('\n=== transaction write passes the admin rule ===');
-for (const uid of ['owner1', 'staff1']) {
+// Fix plan step 12: owner and manager only (staff use menu/availability, see menu_prices_rules_test.mjs).
+for (const uid of ['owner1', 'manager1']) {
   await resetDraft();
   const h = as(uid); const tx = await begin(h);
   ok(`${uid}: begin transaction`, !!tx);
@@ -63,9 +65,9 @@ for (const uid of ['owner1', 'staff1']) {
   ok(`${uid}: commit field-masked update`, c.status === 200, `got ${c.status}`);
 }
 
-console.log('\n=== non-admin and anonymous are refused ===');
+console.log('\n=== staff, non-admin and anonymous are refused ===');
 await resetDraft();
-for (const [name, h] of [['signed-in non-admin', as('plain1')], ['anonymous', {}]]) {
+for (const [name, h] of [['staff (fix plan step 12)', as('staff1')], ['signed-in non-admin', as('plain1')], ['anonymous', {}]]) {
   const tx = await begin(h);
   const c = tx ? await commitTx(h, tx, items('hacked')) : { status: 'no-tx' };
   ok(`${name}: refused`, c.status === 403 || c.status === 'no-tx' || c.status === 400, `got ${c.status}`);
@@ -99,7 +101,7 @@ await resetDraft();
   const h = as('owner1');
   const txA = await begin(h); await readInTx(h, txA); // admin A read the draft
   // another writer (the live sold-out switch) changes the draft meanwhile
-  const sold = await post(`${API}:commit`, as('staff1'), { writes: [{
+  const sold = await post(`${API}:commit`, as('manager1'), { writes: [{
     update: { name: `${DB}/menuDraft/data`, fields: { updatedBy: S('sold-out-switch') } },
     updateMask: { fieldPaths: ['updatedBy'] }, currentDocument: { exists: true } }] }).catch((e) => ({ status: 'timeout:' + e.name }));
   const cA = await commitTx(h, txA, items('from-A')).catch((e) => ({ status: 'timeout:' + e.name }));

@@ -29,6 +29,11 @@ import '../../../core/logging/client_log.dart';
 /// that length is cut off ("...number there,...") on a phone, which hid the
 /// "any number is fine" half.
 const kCheckoutPhoneLabel = 'Phone';
+
+/// Fix plan step 9: the same limits as the billing database's order request rule, so the customer is told
+/// here instead of getting "check your connection" from a refused save.
+const kMaxCustomerNameLength = 60;
+const kMaxTableLength = 20;
 const kCheckoutPhoneHelper =
     'We prefer Whatsapp as we send order number there, but any number is fine. '
     'So we can reach you about your order if needed.';
@@ -114,6 +119,10 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
     // invisible to a genuine customer.
     if (_honeypotController.text.isNotEmpty) return;
     if (cart.isEmpty) return;
+    if (cart.length > kMaxCartLines) {
+      setState(() => _errorMessage = kCartFullMessage);
+      return;
+    }
     if (!(_formKey.currentState?.validate() ?? false)) {
       // On a small phone the empty table field may be off-screen: bring it in.
       if (tableRequired && _tableController.text.trim().isEmpty) _showTableField();
@@ -551,8 +560,12 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
                     TextFormField(
                       controller: _nameController,
                       decoration: const InputDecoration(labelText: 'Your name'),
-                      validator: (v) =>
-                          (v ?? '').trim().isEmpty ? 'Please enter your name' : null,
+                      maxLength: kMaxCustomerNameLength,
+                      validator: (v) => (v ?? '').trim().isEmpty
+                          ? 'Please enter your name'
+                          : (v ?? '').trim().length > kMaxCustomerNameLength
+                              ? 'Please use at most $kMaxCustomerNameLength letters'
+                              : null,
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
@@ -611,9 +624,13 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
                         decoration: InputDecoration(
                           labelText: tableRequired ? 'Table number' : 'Table number (optional)',
                         ),
-                        validator: tableRequired
-                            ? (v) => (v ?? '').trim().isEmpty ? _tableRequiredMessage : null
-                            : null,
+                        maxLength: kMaxTableLength,
+                        validator: (v) {
+                          final t = (v ?? '').trim();
+                          if (tableRequired && t.isEmpty) return _tableRequiredMessage;
+                          if (t.length > kMaxTableLength) return 'Please use at most $kMaxTableLength characters';
+                          return null;
+                        },
                       ),
                     ],
                     if (orderNoteEnabled) ...[

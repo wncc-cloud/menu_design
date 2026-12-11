@@ -39,6 +39,23 @@ final publishedSnapshotProvider = StreamProvider.autoDispose<DraftData?>(
   (ref) => ref.watch(draftRepositoryProvider).watchPublishedSnapshot(),
 );
 
+/// Fix plan step 12: the live sold-out list (`menu/availability`).
+final soldOutIdsProvider = StreamProvider<Set<String>>(
+  (ref) => ref.watch(draftRepositoryProvider).watchSoldOut(),
+);
+
+/// Fix plan step 12: what the live switch needs, read from ref before any await.
+typedef _LiveCtx = ({
+  DraftRepository repo,
+  EditNoticeNotifier notice,
+  ActivityActor? actor,
+  String adminUid,
+  bool canManage,
+});
+
+/// What customers see for [item] right now: on in the menu and not in the live sold-out list.
+bool liveAvailable(DraftItemModel item, Set<String> soldOut) => item.available && !soldOut.contains(item.id);
+
 /// Phase 1 (L4): unpublished-change status for the Publish banner.
 class PendingChanges {
   final bool any;
@@ -216,29 +233,56 @@ class DraftNotifier extends _$DraftNotifier {
         event: ActivityEvent(action: 'item.delete', area: 'items', summary: 'Deleted item "${_itemName(itemId)}" (draft)', targetId: itemId, targetName: _itemName(itemId))));
   }
 
-  /// L2b: the sold-out switch is LIVE for every role — it writes the published
-  /// menu, the draft and the last-published snapshot in one transaction and is
-  /// not an unpublished change. Returns the new value (null if item unknown).
+  /// L2b: the sold-out switch is LIVE for every role and is not an unpublished change. Fix plan step 12: it
+  /// writes only the live sold-out list `menu/availability` (staff may not write the menu or the draft).
+  /// Returns the new value (null if item unknown or nothing changed).
   Future<bool?> toggleItemAvailable(String itemId) async {
     final draft = _draft();
     if (draft == null) return null;
     final item = draft.items.where((i) => i.id == itemId).firstOrNull;
     if (item == null) return null;
-    final next = !item.available;
-    final ok = await _setLive(itemId, next, source: 'Draft.toggleAvailable', name: item.name);
+    // R3: everything read from ref BEFORE the first await (this notifier is auto-disposed).
+    final live = _liveCtx();
+    var soldOut = ref.read(soldOutIdsProvider).asData?.value;
+    if (soldOut == null) {
+      try {
+        soldOut = await live.repo.watchSoldOut().first.timeout(const Duration(seconds: 5));
+      } catch (_) {
+        soldOut = const <String>{};
+      }
+    }
+    final next = !liveAvailable(item, soldOut);
+    final ok = await _setLive(live, itemId, next,
+        source: 'Draft.toggleAvailable', name: item.name, offInMenu: !item.available);
     return ok ? next : null;
   }
 
   /// Sets availability live (used by the item form's "Available now" switch).
-  Future<void> setItemAvailableLive(String itemId, bool available) =>
-      _setLive(itemId, available, source: 'Draft.setAvailableLive', name: _itemName(itemId));
+  Future<void> setItemAvailableLive(String itemId, bool available) => _setLive(_liveCtx(), itemId, available,
+      source: 'Draft.setAvailableLive', name: _itemName(itemId), offInMenu: !(_itemById(itemId)?.available ?? true));
+
+  _LiveCtx _liveCtx() => (
+        repo: _repo,
+        notice: ref.read(editNoticeProvider.notifier),
+        actor: _actor,
+        adminUid: _adminUid,
+        canManage: ref.read(permissionServiceProvider)?.canManageItems ?? false,
+      );
 
   /// Never throws: a failure is logged and shown as a notice (nothing changed).
-  Future<bool> _setLive(String itemId, bool available, {required String source, String? name}) async {
-    final notice = ref.read(editNoticeProvider.notifier);
-    final actor = _actor;
+  /// [offInMenu]: the menu itself has the item off (`available: false`, as the switch wrote it before step 12).
+  /// Turning such an item on also writes the menu, so only owner and manager may.
+  Future<bool> _setLive(_LiveCtx c, String itemId, bool available,
+      {required String source, String? name, bool offInMenu = false}) async {
+    final notice = c.notice;
+    final actor = c.actor;
+    if (available && offInMenu && !c.canManage) {
+      notice.post(AdminCopy.offInMenuItself);
+      return false;
+    }
     try {
-      await _repo.setAvailabilityLive(itemId, available);
+      await c.repo.setSoldOut(itemId, soldOut: !available, adminUid: c.adminUid);
+      if (available && offInMenu) await c.repo.setAvailabilityLive(itemId, true);
       activityLog.record(
         actor,
         ActivityEvent(

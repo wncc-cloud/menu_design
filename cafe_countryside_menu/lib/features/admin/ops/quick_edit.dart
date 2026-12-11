@@ -191,6 +191,7 @@ class _QuickEditItemDialogState extends ConsumerState<QuickEditItemDialog> {
   Widget build(BuildContext context) {
     final draft = ref.watch(draftStreamProvider).asData?.value;
     final item = draft?.items.where((i) => i.id == widget.itemId).firstOrNull;
+    final soldOut = ref.watch(soldOutIdsProvider).asData?.value ?? const <String>{}; // fix plan step 12
     final toolsOn = ref.watch(adminToolsOnProvider); // 1a-F: owner's off switch (loading counts as off)
     final toolsState = ref.watch(adminToolsStateProvider);
     final readOnly = !((ref.watch(permissionServiceProvider)?.canManageItems ?? false) && toolsOn);
@@ -312,7 +313,7 @@ class _QuickEditItemDialogState extends ConsumerState<QuickEditItemDialog> {
                   contentPadding: EdgeInsets.zero,
                   dense: true,
                   title: const Text('Sold out  (LIVE — not a draft change)'),
-                  value: !(item?.available ?? true),
+                  value: item != null && !liveAvailable(item, soldOut),
                   onChanged: (item == null || !(item.active)) ? null : (_) => _toggleSoldOut(),
                 ),
                 if (warnings.isNotEmpty || tip != null) ...[

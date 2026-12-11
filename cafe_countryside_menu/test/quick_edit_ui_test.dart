@@ -171,7 +171,10 @@ void main() {
       expect(find.textContaining('LIVE'), findsOneWidget);
       await tester.tap(find.byKey(const Key('qe-soldout')));
       await tester.pumpAndSettle();
-      expect(itemOf(h.repo, 'a1').available, isFalse);
+      // Fix plan step 12: the live list changes, the draft does not.
+      expect(h.repo.soldOut, {'a1'});
+      expect(itemOf(h.repo, 'a1').available, isTrue);
+      expect(tester.widget<SwitchListTile>(find.byKey(const Key('qe-soldout'))).value, isTrue);
       expect(find.textContaining('Live now: Apple Pie is sold out.'), findsWidgets);
       expect(find.textContaining('unpublished change'), findsNothing, reason: 'draft and snapshot moved together');
     });
@@ -224,7 +227,10 @@ void main() {
       expect(find.byKey(const Key('qe-more')), findsNothing);
       await tester.tap(find.byKey(const Key('qe-soldout')));
       await tester.pumpAndSettle();
-      expect(itemOf(h.repo, 'a1').available, isFalse);
+      // Fix plan step 12: staff write only the live list, never the menu or the draft.
+      expect(h.repo.soldOut, {'a1'});
+      expect(h.repo.liveMenuWrites, 0);
+      expect(itemOf(h.repo, 'a1').available, isTrue);
     });
 
     testWidgets('More… leaves the sheet and goes to /admin/items?edit=<id>', (tester) async {

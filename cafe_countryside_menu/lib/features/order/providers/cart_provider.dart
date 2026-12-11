@@ -12,6 +12,11 @@ const cartStorageKey = 'cart';
 const cartSchemaVersion = 1;
 const cartMaxAge = Duration(hours: 6);
 
+/// Fix plan step 9: the billing database takes at most 30 different items in one order request.
+const kMaxCartLines = 30;
+const kCartFullMessage =
+    'You can order up to 30 different items at once. Place this order first, then order the rest.';
+
 /// Set when a saved cart was restored at start-up; the menu page shows
 /// "We kept your cart from earlier" once and clears it.
 bool cartRestoredNotice = false;
@@ -79,7 +84,8 @@ class CartNotifier extends _$CartNotifier {
     } catch (_) {}
   }
 
-  void addItem(ItemModel item) {
+  /// False (and nothing changes) when [item] would be a new line past [kMaxCartLines]; show [kCartFullMessage].
+  bool addItem(ItemModel item) {
     final existingIndex = state.indexWhere((l) => l.menuItemId == item.id);
     if (existingIndex != -1) {
       state = [
@@ -87,8 +93,10 @@ class CartNotifier extends _$CartNotifier {
           if (i == existingIndex) state[i].copyWith(quantity: state[i].quantity + 1) else state[i],
       ];
     } else {
+      if (state.length >= kMaxCartLines) return false;
       state = [...state, OrderCartLine.fromItem(item)];
     }
+    return true;
   }
 
   void setQuantity(String menuItemId, int quantity) {
