@@ -5,7 +5,7 @@
     "total_tokens_estimated": 10410190,
     "total_reads": 2876,
     "total_writes": 6403,
-    "total_sessions": 104,
+    "total_sessions": 105,
     "anatomy_hits": 752,
     "anatomy_misses": 2039,
     "repeated_reads_blocked": 828,
